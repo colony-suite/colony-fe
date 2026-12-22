@@ -29,7 +29,7 @@ is shared across Colony. Until it exists, the login and signup forms here do not
 |---|---|
 | [`src/`](src/) | The Angular 22 app |
 | [`public/`](public/) | Static files copied as-is, including the logos |
-| [`design/`](design/) | Design sources: website, login/signup and logos. The source of truth for layout, copy, colour and type |
+| [`design/`](design/) | Design sources: website, login/signup, account dashboard and logos. The source of truth for layout, copy, colour and type |
 | `.github/workflows/` | Claude Code GitHub workflows |
 
 ## Quick start
@@ -63,6 +63,7 @@ Live canvases (also listed in [`design/README.md`](design/README.md)):
 
 - [Colony website](https://claude.ai/artifact/PTcX6P3aUk1eY6QbNPtPTf): landing, Tools and Docs
 - [Colony login and signup](https://claude.ai/artifact/HJxHaqEma127tuySfmJ8Qq): Pond scene
+- [Colony account dashboard](https://claude.ai/artifact/UyoWdVvbyJrH8jkrrHBVwQ)
 
 Brand: lodge-lines logo (`design/logos/`), Slate & Clay palette, Fraunces for headings and Inter
 for body text.
