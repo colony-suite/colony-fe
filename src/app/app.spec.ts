@@ -11,6 +11,7 @@ import { AuthService, errorMessage, refreshOn401 } from './core/auth.service';
 import { authGuard } from './core/auth.guard';
 import { ActivatedRouteSnapshot, Router, RouterStateSnapshot, UrlTree } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
+import { SOCIAL_ERRORS, socialUrl } from './pages/auth/auth';
 
 describe('App', () => {
   it('creates the app and applies a theme class to <html>', () => {
@@ -221,4 +222,33 @@ describe('Reset page', () => {
     const none = await open('/reset-password');
     expect(none.text()).toContain('That link has run out.');
   });
+});
+
+describe('Social sign-in', () => {
+  it('builds the start URL, passing continue on', () => {
+    expect(socialUrl('google', null)).toBe('/oauth2/authorization/google');
+    expect(socialUrl('github', '/oauth2/authorize?a=1&b=2')).toBe('/oauth2/authorization/github?continue=%2Foauth2%2Fauthorize%3Fa%3D1%26b%3D2');
+  });
+
+  const open = async (url: string) => {
+    TestBed.configureTestingModule({ providers: [provideRouter(routes), provideHttpClient(), provideHttpClientTesting()] });
+    const harness = await RouterTestingHarness.create(url);
+    await new Promise(r => setTimeout(r));
+    harness.detectChanges();
+    return { text: (harness.routeNativeElement as HTMLElement).textContent ?? '', url: TestBed.inject(Router).url };
+  };
+
+  for (const [code, msg] of [
+    ['access_denied', SOCIAL_ERRORS['access_denied']],
+    ['email_unverified', SOCIAL_ERRORS['email_unverified']],
+    ['oauth_failed', SOCIAL_ERRORS['oauth_failed']],
+    ['<b>whatever</b>', SOCIAL_ERRORS['oauth_failed']],
+  ]) {
+    it(`shows the message for error=${code} and drops only error from the URL`, async () => {
+      const { text, url } = await open(`/login?error=${encodeURIComponent(code)}&continue=%2Fdashboard`);
+      expect(text).toContain(msg);
+      expect(text).not.toContain('whatever');
+      expect(url).toBe('/login?continue=%2Fdashboard');
+    });
+  }
 });

@@ -91,8 +91,8 @@
 
             <div class="divd"><span></span>{{ isLogin ? 'or log in with' : 'or sign up with' }}<span></span></div>
             <div class="socials">
-              <button type="button" class="social" [attr.aria-label]="(isLogin ? 'Log in' : 'Sign up') + ' with Google'" title="Google"><app-icon name="google" [size]="22" /></button>
-              <button type="button" class="social" [attr.aria-label]="(isLogin ? 'Log in' : 'Sign up') + ' with GitHub'" title="GitHub"><app-icon name="github" [size]="22" /></button>
+              <button type="button" class="social" (click)="social('google')" [disabled]="busy()" [attr.aria-label]="(isLogin ? 'Log in' : 'Sign up') + ' with Google'" title="Google"><app-icon name="google" [size]="22" /></button>
+              <button type="button" class="social" (click)="social('github')" [disabled]="busy()" [attr.aria-label]="(isLogin ? 'Log in' : 'Sign up') + ' with GitHub'" title="GitHub"><app-icon name="github" [size]="22" /></button>
             </div>
 
             @if (isLogin) {
