@@ -45,12 +45,23 @@
    "page": "opt1",
    "is_interactive": true,
    "expand": "fill"
+  },
+  "SideMenuNew.dc.html": {
+   "x": 0,
+   "y": 1115,
+   "w": 1440,
+   "h": 1100,
+   "title": "Dashboard · New account, no tools yet",
+   "page": "opt1",
+   "is_interactive": true,
+   "expand": "fill"
   }
  },
  "order": [
   "SideMenu.dc.html",
   "SideMenuDark.dc.html",
-  "SideMenuPhone.dc.html"
+  "SideMenuPhone.dc.html",
+  "SideMenuNew.dc.html"
  ],
  "notes": {},
  "designSystems": []
