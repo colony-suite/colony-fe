@@ -1,0 +1,73 @@
+import { HttpClient, HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
+import { Injectable, inject, signal } from '@angular/core';
+import { Observable, catchError, finalize, firstValueFrom, shareReplay, switchMap, throwError } from 'rxjs';
+
+/**
+ * The shared Colony account (colony-be). Calls go to relative `/api` URLs: same origin, so the session
+ * cookies and Angular's built-in XSRF header (`XSRF-TOKEN` → `X-XSRF-TOKEN`) just work. In dev,
+ * `proxy.conf.json` forwards `/api` to the backend.
+ */
+const API = '/api/auth';
+
+export interface User { id: string; name: string; email: string; }
+export interface LoginBody { email: string; password: string; keepLoggedIn: boolean; }
+export interface SignupBody { name: string; email: string; password: string; acceptedTerms: boolean; }
+export interface FormErrors { form?: string; fields: Record<string, string>; }
+
+@Injectable({ providedIn: 'root' })
+export class AuthService {
+  private readonly http = inject(HttpClient);
+  /** The logged-in user, or null. */
+  readonly user = signal<User | null>(null);
+
+  /** Restores the session on startup. Never throws: logged out or backend down both mean "no user". */
+  async load(): Promise<void> {
+    try { this.user.set(await firstValueFrom(this.http.get<User>(`${API}/me`))); } catch { this.user.set(null); }
+  }
+
+  async login(body: LoginBody): Promise<void> {
+    this.user.set(await firstValueFrom(this.http.post<User>(`${API}/login`, body)));
+  }
+
+  /** Signup doesn't set the session cookies, so log straight in after it. */
+  async signup(body: SignupBody): Promise<void> {
+    await firstValueFrom(this.http.post<User>(`${API}/signup`, body));
+    await this.login({ email: body.email, password: body.password, keepLoggedIn: false });
+  }
+
+  async logout(): Promise<void> {
+    try { await firstValueFrom(this.http.post(`${API}/logout`, null)); } finally { this.user.set(null); }
+  }
+}
+
+/** These answer 401 on purpose (wrong password, dead refresh token): never refresh-and-retry them. */
+const NO_RETRY = ['login', 'signup', 'refresh', 'logout'].map(p => `${API}/${p}`);
+/** One refresh in flight, shared by every request that hit a 401 at the same time. */
+let refreshing: Observable<unknown> | null = null;
+
+/** The access cookie lives 15 minutes: on a 401, swap the refresh cookie for new ones once, then retry. */
+export const refreshOn401: HttpInterceptorFn = (req, next) => {
+  if (!req.url.startsWith('/api/') || NO_RETRY.includes(req.url)) return next(req);
+  const http = inject(HttpClient);
+  return next(req).pipe(catchError(e => {
+    if (!(e instanceof HttpErrorResponse) || e.status !== 401) return throwError(() => e);
+    refreshing ??= http.post(`${API}/refresh`, null).pipe(finalize(() => (refreshing = null)), shareReplay(1));
+    // a failed refresh passes the original 401 on
+    return refreshing.pipe(catchError(() => throwError(() => e)), switchMap(() => next(req)));
+  }));
+};
+
+const MESSAGES: Record<string, string> = {
+  invalid_credentials: 'Wrong email or password.',
+  email_taken: 'That email already has an account.',
+  too_many_attempts: 'Too many attempts. Try again in a few minutes.',
+};
+
+/** Turns the backend's `{error, fields}` body into what the form shows. */
+export function errorMessage(err: unknown): FormErrors {
+  if (!(err instanceof HttpErrorResponse)) return { form: 'Something went wrong. Please try again.', fields: {} };
+  if (err.status === 0 || err.status >= 500) return { form: "Can't reach Colony right now. Please try again.", fields: {} };
+  const body = err.error as { error?: string; fields?: Record<string, string> } | null;
+  if (body?.error === 'validation_failed' && body.fields) return { fields: body.fields };
+  return { form: MESSAGES[body?.error ?? ''] ?? 'Something went wrong. Please try again.', fields: {} };
+}

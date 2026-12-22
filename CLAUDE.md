@@ -27,7 +27,7 @@ npx ng test --include src/app/app.spec.ts     # single spec file
 
 - This repo (`colony-fe`, formerly `colony`) is the frontend only. The shared account backend is
   planned as a separate repo, `colony-be`. Each tool (cache, kit, ...) has its own repo.
-- Angular 22 at the repo root, standalone components, no backend yet. Deployed as a static bundle (VPS now, Lodge later).
+- Angular 22 at the repo root, standalone components, auth backed by `colony-be` (see below). Deployed as a static bundle (VPS now, Lodge later).
 - `src/app/` is split into `core/` (services, config, data), `components/<name>/` (shared UI) and
   `pages/<name>/` (routed screens, lazy-loaded from `app.routes.ts`). One folder per component, with
   its `.ts`, `.html` and `.css` together. Pages are added per issue, so `pages/` may not exist yet.
@@ -35,8 +35,10 @@ npx ng test --include src/app/app.spec.ts     # single spec file
   `index.html` (keep the two in step). The choice is saved in `localStorage` under `colony-theme`.
   Tokens are CSS variables in `src/styles.css`.
 - In component CSS never write `.dark .x`: Angular's scoping stops it matching. Use `:host-context(.dark) .x`.
-- Placeholders (GitHub, installer URL) belong in `src/app/core/site.config.ts`. Login and signup forms
-  are inert until the shared Colony account exists, and this site only links to it.
+- Placeholders (GitHub, installer URL) belong in `src/app/core/site.config.ts`.
+- Auth: `src/app/core/auth.service.ts` talks to `colony-be` at relative `/api/auth/*` URLs (dev:
+  `proxy.conf.json` → `localhost:8080`). Sessions are HttpOnly cookies; never store tokens in JS. Keep
+  calls same-origin, or Angular's XSRF header is not sent and every POST gets a 403.
 
 ## Brand
 
