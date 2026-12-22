@@ -1,0 +1,438 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-22T19:10:00Z"
+ },
+ "title": "Colony forgot password",
+ "launch": {
+  "view": "canvas",
+  "page": "desktop"
+ },
+ "pages": [
+  {
+   "id": "desktop",
+   "name": "Desktop"
+  },
+  {
+   "id": "tablet",
+   "name": "Tablet"
+  },
+  {
+   "id": "phone",
+   "name": "Phone"
+  },
+  {
+   "id": "email",
+   "name": "Reset email"
+  }
+ ],
+ "boards": {
+  "OpenWater.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Forgot password \u00b7 Desktop",
+   "page": "desktop",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "OpenWaterInvalid.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Email not valid \u00b7 Desktop",
+   "page": "desktop",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "OpenWaterLimited.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Too many requests \u00b7 Desktop",
+   "page": "desktop",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "OpenWaterSent.dc.html": {
+   "x": 4560,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Link sent \u00b7 Desktop",
+   "page": "desktop",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "OpenWaterReset.dc.html": {
+   "x": 6080,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "New password \u00b7 Desktop",
+   "page": "desktop",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "OpenWaterDone.dc.html": {
+   "x": 7600,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Done \u00b7 Desktop",
+   "page": "desktop",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "OpenWaterExpired.dc.html": {
+   "x": 9120,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Link expired \u00b7 Desktop",
+   "page": "desktop",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "OpenWaterDark.dc.html": {
+   "x": 0,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "title": "Forgot password \u00b7 Desktop \u00b7 Dark",
+   "page": "desktop",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "OpenWaterInvalidDark.dc.html": {
+   "x": 1520,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "title": "Email not valid \u00b7 Desktop \u00b7 Dark",
+   "page": "desktop",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "OpenWaterLimitedDark.dc.html": {
+   "x": 3040,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "title": "Too many requests \u00b7 Desktop \u00b7 Dark",
+   "page": "desktop",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "OpenWaterSentDark.dc.html": {
+   "x": 4560,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "title": "Link sent \u00b7 Desktop \u00b7 Dark",
+   "page": "desktop",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "OpenWaterResetDark.dc.html": {
+   "x": 6080,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "title": "New password \u00b7 Desktop \u00b7 Dark",
+   "page": "desktop",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "OpenWaterDoneDark.dc.html": {
+   "x": 7600,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "title": "Done \u00b7 Desktop \u00b7 Dark",
+   "page": "desktop",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "OpenWaterExpiredDark.dc.html": {
+   "x": 9120,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "title": "Link expired \u00b7 Desktop \u00b7 Dark",
+   "page": "desktop",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "OpenWaterTablet.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 834,
+   "h": 1112,
+   "title": "Forgot password \u00b7 Tablet",
+   "page": "tablet",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "OpenWaterTabletSent.dc.html": {
+   "x": 914,
+   "y": 0,
+   "w": 834,
+   "h": 1112,
+   "title": "Link sent \u00b7 Tablet",
+   "page": "tablet",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "OpenWaterTabletReset.dc.html": {
+   "x": 1828,
+   "y": 0,
+   "w": 834,
+   "h": 1112,
+   "title": "New password \u00b7 Tablet",
+   "page": "tablet",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "OpenWaterTabletDark.dc.html": {
+   "x": 0,
+   "y": 1232,
+   "w": 834,
+   "h": 1112,
+   "title": "Forgot password \u00b7 Tablet \u00b7 Dark",
+   "page": "tablet",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "OpenWaterTabletSentDark.dc.html": {
+   "x": 914,
+   "y": 1232,
+   "w": 834,
+   "h": 1112,
+   "title": "Link sent \u00b7 Tablet \u00b7 Dark",
+   "page": "tablet",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "OpenWaterTabletResetDark.dc.html": {
+   "x": 1828,
+   "y": 1232,
+   "w": 834,
+   "h": 1112,
+   "title": "New password \u00b7 Tablet \u00b7 Dark",
+   "page": "tablet",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "OpenWaterPhone.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Forgot password \u00b7 Phone",
+   "page": "phone",
+   "is_interactive": true
+  },
+  "OpenWaterPhoneInvalid.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Email not valid \u00b7 Phone",
+   "page": "phone",
+   "is_interactive": true
+  },
+  "OpenWaterPhoneLimited.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Too many requests \u00b7 Phone",
+   "page": "phone",
+   "is_interactive": true
+  },
+  "OpenWaterPhoneSent.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Link sent \u00b7 Phone",
+   "page": "phone",
+   "is_interactive": true
+  },
+  "OpenWaterPhoneReset.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "New password \u00b7 Phone",
+   "page": "phone",
+   "is_interactive": true
+  },
+  "OpenWaterPhoneDone.dc.html": {
+   "x": 2350,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Done \u00b7 Phone",
+   "page": "phone",
+   "is_interactive": true
+  },
+  "OpenWaterPhoneExpired.dc.html": {
+   "x": 2820,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Link expired \u00b7 Phone",
+   "page": "phone",
+   "is_interactive": true
+  },
+  "OpenWaterPhoneDark.dc.html": {
+   "x": 0,
+   "y": 964,
+   "w": 390,
+   "h": 844,
+   "title": "Forgot password \u00b7 Phone \u00b7 Dark",
+   "page": "phone",
+   "is_interactive": true
+  },
+  "OpenWaterPhoneInvalidDark.dc.html": {
+   "x": 470,
+   "y": 964,
+   "w": 390,
+   "h": 844,
+   "title": "Email not valid \u00b7 Phone \u00b7 Dark",
+   "page": "phone",
+   "is_interactive": true
+  },
+  "OpenWaterPhoneLimitedDark.dc.html": {
+   "x": 940,
+   "y": 964,
+   "w": 390,
+   "h": 844,
+   "title": "Too many requests \u00b7 Phone \u00b7 Dark",
+   "page": "phone",
+   "is_interactive": true
+  },
+  "OpenWaterPhoneSentDark.dc.html": {
+   "x": 1410,
+   "y": 964,
+   "w": 390,
+   "h": 844,
+   "title": "Link sent \u00b7 Phone \u00b7 Dark",
+   "page": "phone",
+   "is_interactive": true
+  },
+  "OpenWaterPhoneResetDark.dc.html": {
+   "x": 1880,
+   "y": 964,
+   "w": 390,
+   "h": 844,
+   "title": "New password \u00b7 Phone \u00b7 Dark",
+   "page": "phone",
+   "is_interactive": true
+  },
+  "OpenWaterPhoneDoneDark.dc.html": {
+   "x": 2350,
+   "y": 964,
+   "w": 390,
+   "h": 844,
+   "title": "Done \u00b7 Phone \u00b7 Dark",
+   "page": "phone",
+   "is_interactive": true
+  },
+  "OpenWaterPhoneExpiredDark.dc.html": {
+   "x": 2820,
+   "y": 964,
+   "w": 390,
+   "h": 844,
+   "title": "Link expired \u00b7 Phone \u00b7 Dark",
+   "page": "phone",
+   "is_interactive": true
+  },
+  "ResetEmail.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 720,
+   "h": 860,
+   "title": "Reset email",
+   "page": "email",
+   "is_interactive": false,
+   "expand": "fill"
+  },
+  "ResetEmailDark.dc.html": {
+   "x": 800,
+   "y": 0,
+   "w": 720,
+   "h": 860,
+   "title": "Reset email \u00b7 Dark",
+   "page": "email",
+   "is_interactive": false,
+   "expand": "fill"
+  },
+  "ResetEmailPhone.dc.html": {
+   "x": 1600,
+   "y": 0,
+   "w": 390,
+   "h": 900,
+   "title": "Reset email \u00b7 Phone",
+   "page": "email",
+   "is_interactive": false
+  },
+  "ResetEmailPhoneDark.dc.html": {
+   "x": 2070,
+   "y": 0,
+   "w": 390,
+   "h": 900,
+   "title": "Reset email \u00b7 Phone \u00b7 Dark",
+   "page": "email",
+   "is_interactive": false
+  }
+ },
+ "order": [
+  "OpenWater.dc.html",
+  "OpenWaterInvalid.dc.html",
+  "OpenWaterLimited.dc.html",
+  "OpenWaterSent.dc.html",
+  "OpenWaterReset.dc.html",
+  "OpenWaterDone.dc.html",
+  "OpenWaterExpired.dc.html",
+  "OpenWaterDark.dc.html",
+  "OpenWaterInvalidDark.dc.html",
+  "OpenWaterLimitedDark.dc.html",
+  "OpenWaterSentDark.dc.html",
+  "OpenWaterResetDark.dc.html",
+  "OpenWaterDoneDark.dc.html",
+  "OpenWaterExpiredDark.dc.html",
+  "OpenWaterTablet.dc.html",
+  "OpenWaterTabletSent.dc.html",
+  "OpenWaterTabletReset.dc.html",
+  "OpenWaterTabletDark.dc.html",
+  "OpenWaterTabletSentDark.dc.html",
+  "OpenWaterTabletResetDark.dc.html",
+  "OpenWaterPhone.dc.html",
+  "OpenWaterPhoneInvalid.dc.html",
+  "OpenWaterPhoneLimited.dc.html",
+  "OpenWaterPhoneSent.dc.html",
+  "OpenWaterPhoneReset.dc.html",
+  "OpenWaterPhoneDone.dc.html",
+  "OpenWaterPhoneExpired.dc.html",
+  "OpenWaterPhoneDark.dc.html",
+  "OpenWaterPhoneInvalidDark.dc.html",
+  "OpenWaterPhoneLimitedDark.dc.html",
+  "OpenWaterPhoneSentDark.dc.html",
+  "OpenWaterPhoneResetDark.dc.html",
+  "OpenWaterPhoneDoneDark.dc.html",
+  "OpenWaterPhoneExpiredDark.dc.html",
+  "ResetEmail.dc.html",
+  "ResetEmailDark.dc.html",
+  "ResetEmailPhone.dc.html",
+  "ResetEmailPhoneDark.dc.html"
+ ],
+ "notes": {},
+ "designSystems": []
+}

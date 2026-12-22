@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Colony password reset email</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400;1,9..144,500&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.light{--bg:#F1E7DB;--card:#FFFFFF;--ink:#33404A;--text:#46525C;--claytx:#A65D3C;--btn:#33404A;--btntext:#F7F4F0;--line:#DCD4C9;--bar:#33404A;--clay:#C77D5B;--water:#9DB0BA;--sky:#F1E7DB;--hill:#D3C4B1;--pond:#C9D5DB;--tree:#8FA3AD}
+.dark{--bg:#182026;--card:#252E35;--ink:#F3F0EB;--text:#C4CCD2;--claytx:#E3A07F;--btn:#D38C6A;--btntext:#1C2329;--line:#3D4A53;--bar:#EEE9E2;--clay:#D38C6A;--water:#6B7F8A;--sky:#1C2329;--hill:#28323A;--pond:#222D34;--tree:#36444D}
+a{color:var(--ink)}a:hover{color:var(--claytx)}a:focus-visible{outline:2px solid #C77D5B;outline-offset:3px}
+@media (max-width: 640px){.pad{padding-left:24px !important;padding-right:24px !important}.outer{padding:16px 10px 28px !important}.go{display:block !important}}
+</style>
+</helmet>
+<div class="{{themeClass}}" style="background: var(--bg); min-height: 100vh; font-family: Inter, Arial, sans-serif; color: var(--text)">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse: collapse"><tbody><tr><td class="outer" align="center" style="padding: 32px 20px 40px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width: 600px; border-collapse: collapse; margin: 0 auto"><tbody>
+<tr><td class="pad" style="padding: 0 40px 20px"><p style="margin: 0; font-size: 14px; line-height: 1.6; color: var(--text)"><strong style="color: var(--ink)">Colony</strong> [SENDER EMAIL]</p><p style="margin: 0; font-size: 18px; line-height: 1.5; font-weight: 600; color: var(--ink)">Set a new Colony password</p></td></tr>
+</tbody></table>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width: 600px; margin: 0 auto; background: var(--card); border-radius: 24px; border-collapse: separate; overflow: hidden; text-align: left"><tbody>
+<tr><td class="pad" style="padding: 28px 40px 0"><table role="presentation" cellpadding="0" cellspacing="0"><tbody><tr><td style="padding-right: 10px"><svg width="34" height="34" viewBox="0 0 200 200" aria-hidden="true" style="display: block"><rect x="76" y="48" width="48" height="18" rx="9" fill="var(--clay)"/><g fill="var(--bar)"><rect x="54" y="75" width="92" height="18" rx="9"/><rect x="36" y="102" width="128" height="18" rx="9"/><rect x="22" y="129" width="156" height="18" rx="9"/></g><path d="M30,162 q10,-6 20,0 t20,0 t20,0 t20,0 t20,0 t20,0 t20,0" fill="none" stroke="var(--water)" stroke-width="5" stroke-linecap="round"/></svg></td><td style="font-size: 20px; font-weight: 600; letter-spacing: -0.3px; color: var(--ink)">Colony</td></tr></tbody></table></td></tr>
+<tr><td class="pad" style="padding: 24px 40px 0"><h1 style="margin: 0; font-family: Fraunces, Georgia, serif; font-weight: 500; font-size: 38px; line-height: 1.1; letter-spacing: -1px; color: var(--ink)">Forgot it? <em style="font-style: italic; color: var(--claytx)">No rush.</em></h1></td></tr>
+<tr><td class="pad" style="padding: 14px 40px 0"><p style="margin: 0; font-size: 16px; line-height: 1.6; color: var(--text)">Someone asked to reset the password for your Colony account. If that was you, set a new one here.</p></td></tr>
+<tr><td class="pad" style="padding: 24px 40px 0"><a class="go" href="#reset" style="display: inline-block; background: var(--btn); color: var(--btntext); font-size: 16px; font-weight: 600; line-height: 24px; text-align: center; text-decoration: none; border-radius: 999px; padding: 14px 32px">Set a new password</a></td></tr>
+<tr><td class="pad" style="padding: 20px 40px 0"><p style="margin: 0; font-size: 16px; line-height: 1.6; color: var(--text)">The link works once and runs out in <span style="white-space: nowrap">[LINK LIFETIME]</span>.</p></td></tr>
+<tr><td class="pad" style="padding: 20px 40px 0"><p style="margin: 0; font-size: 16px; line-height: 1.6; color: var(--text); padding-top: 20px; border-top: 1px solid var(--line)"><strong style="color: var(--ink)">Didn’t ask for this?</strong> You can ignore this email. Your password stays the same.</p></td></tr>
+<tr><td class="pad" style="padding: 16px 40px 28px"><p style="margin: 0; font-size: 16px; line-height: 1.6; color: var(--text); font-size: 14px">Button not working? Paste this into your browser:<br><a href="#reset" style="overflow-wrap: anywhere">[RESET LINK]</a></p></td></tr>
+<tr><td style="padding: 0; line-height: 0"><svg viewBox="0 0 600 150" width="100%" role="img" aria-label="A beaver lodge beside a pond" style="display: block"><rect width="600" height="150" fill="var(--sky)"/><path d="M0 84 C140 62 300 92 600 70 V150 H0Z" fill="var(--hill)"/><path d="M24 108 l22 -66 l22 66z M66 108 l22 -66 l22 66z M500 108 l22 -66 l22 66z M546 108 l22 -66 l22 66z" fill="var(--tree)"/><rect x="284" y="42" width="32" height="13" rx="6.5" fill="var(--clay)"/><g fill="#4A5862"><rect x="265" y="60" width="70" height="13" rx="6.5"/><rect x="248" y="78" width="104" height="13" rx="6.5"/><rect x="232" y="96" width="136" height="13" rx="6.5"/></g><rect y="106" width="600" height="44" fill="var(--pond)"/><path d="M0,120 q10,-5 20,0 t20,0 t20,0 t20,0 t20,0 t20,0 t20,0 t20,0 t20,0 t20,0 t20,0 t20,0 t20,0 t20,0 t20,0 t20,0 t20,0 t20,0 t20,0 t20,0 t20,0 t20,0 t20,0 t20,0 t20,0 t20,0 t20,0 t20,0 t20,0 t20,0" fill="none" stroke="var(--water)" stroke-width="3" stroke-linecap="round" stroke-dasharray="4 6"/></svg></td></tr>
+</tbody></table>
+<p style="margin: 20px auto 0; max-width: 340px; font-size: 14px; line-height: 1.6; color: var(--text); text-align: center">Colony is a family of open-source developer tools. One account works across all of them.</p>
+</td></tr></tbody></table>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme": {"editor": "enum", "options": ["light", "dark"], "default": "light"}, "$preview": {"width": 720, "height": 860}}'>
+class Component extends DCLogic {
+  renderVals() { return { themeClass: this.props.theme === 'dark' ? 'dark' : 'light' }; }
+}
+</script>
+</body>
+</html>
