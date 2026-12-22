@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { authGuard } from './core/auth.guard';
 
 export const routes: Routes = [
   { path: '', title: 'Colony: every tool, one home', loadComponent: () => import('./pages/landing/landing').then(m => m.Landing) },
@@ -14,5 +15,16 @@ export const routes: Routes = [
   },
   { path: 'login', title: 'Log in · Colony', data: { mode: 'login' }, loadComponent: () => import('./pages/auth/auth').then(m => m.Auth) },
   { path: 'signup', title: 'Sign up · Colony', data: { mode: 'signup' }, loadComponent: () => import('./pages/auth/auth').then(m => m.Auth) },
+  {
+    path: 'dashboard', canActivate: [authGuard],
+    loadComponent: () => import('./pages/dashboard/dashboard').then(m => m.Dashboard),
+    children: [
+      { path: '', title: 'Dashboard · Colony', loadComponent: () => import('./pages/dashboard/overview/overview').then(m => m.Overview) },
+      { path: 'tools', title: 'Your tools · Colony', loadComponent: () => import('./pages/dashboard/tools/tools').then(m => m.DashboardTools) },
+      { path: 'profile', title: 'Profile · Colony', loadComponent: () => import('./pages/dashboard/profile/profile').then(m => m.Profile) },
+      { path: 'security', title: 'Security · Colony', loadComponent: () => import('./pages/dashboard/security/security').then(m => m.Security) },
+      { path: 'data', title: 'Your data · Colony', loadComponent: () => import('./pages/dashboard/data/data').then(m => m.Data) },
+    ],
+  },
   { path: '**', redirectTo: '' },
 ];

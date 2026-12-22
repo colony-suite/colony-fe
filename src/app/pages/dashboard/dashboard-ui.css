@@ -1,0 +1,35 @@
+/* Shared by the dashboard shell and its tabs (design/dashboard/SideMenu.dc.html). Listed in each
+   component's styleUrl, so it stays scoped: auth.css already uses .card, .tab and .pill. */
+h1, h2, p { margin: 0; }
+h1, h2, .fr { font-family: Fraunces, Georgia, serif; font-weight: 500; color: var(--ink); line-height: 1.1; letter-spacing: -.6px; }
+h1 { font-size: 42px; }
+h1 em { color: var(--claytx); }
+h2 { font-size: 26px; }
+.lede { color: var(--muted); font-size: 17px; margin: 8px 0 28px; }
+.card { display: block; background: var(--card); border-radius: 6px; padding: 30px; box-shadow: 0 1px 2px rgba(38, 49, 58, .06); }
+a.card { text-decoration: none; color: inherit; }
+.pill { border: none; cursor: pointer; font: 600 15px Inter, sans-serif; min-height: 44px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; gap: 9px; text-decoration: none; padding: 0 20px; white-space: nowrap; }
+.pill:disabled { background: var(--chip); color: var(--muted2); box-shadow: none; cursor: not-allowed; }
+.tab { border: none; background: none; cursor: pointer; text-decoration: none; color: var(--muted); font: 500 15px Inter, sans-serif; min-height: 44px; padding: 0 18px; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; gap: 12px; }
+.tab:hover { background: var(--hover); color: var(--ink); }
+.tab.on { background: var(--btn); color: var(--btnt); }
+.sm { font-size: 14px; color: var(--muted2); line-height: 1.5; }
+.strong { font-weight: 600; color: var(--ink); }
+.tag { font-size: 13px; font-weight: 600; padding: 4px 11px; border-radius: 999px; background: var(--chip); color: var(--muted); white-space: nowrap; }
+.tag.now { background: var(--now); color: var(--nowt); }
+.row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.stack { display: flex; flex-direction: column; gap: 18px; }
+.grow { flex: 1 1 180px; min-width: 0; }
+.av { border-radius: 999px; background: var(--btn); color: var(--btnt); display: inline-flex; align-items: center; justify-content: center; font-weight: 600; flex: none; }
+.lift { transition: transform .2s ease, box-shadow .2s ease; }
+.lift:hover { transform: translateY(-3px); box-shadow: 0 18px 40px rgba(38, 49, 58, .10); }
+.in { animation: in .4s cubic-bezier(.2, .8, .2, 1); }
+@keyframes in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.soon { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 20px; }
+.soon > div { background: var(--sunk); border-radius: 4px; padding: 18px 20px; }
+.soon .row { justify-content: space-between; gap: 8px; }
+.soon .fr { font-size: 22px; }
+.soon .sm { margin-top: 8px; }
+@media (prefers-reduced-motion: reduce) { .in { animation: none; } .lift { transition: none; } }
+@media (max-width: 860px) { .soon { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) { .card { padding: 22px; } }

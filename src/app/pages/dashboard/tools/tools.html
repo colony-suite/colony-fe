@@ -1,0 +1,19 @@
+<div class="in">
+  <h1>Tools</h1>
+  <p class="lede">Where you’ve signed in with this account, and what’s next.</p>
+  <div class="stack">
+    <section class="card">
+      <h2 style="margin-bottom: 12px">Signed in</h2>
+      <p style="color: var(--muted)">Each tool keeps its own data. Colony only records when you signed in.</p>
+      <p class="strong" style="margin-top: 18px">Nothing yet. Open a tool and it shows up here.</p>
+    </section>
+    <section class="card">
+      <h2>Coming soon</h2>
+      <div class="soon">
+        @for (t of tools; track t.name) {
+          <div><div class="row"><span class="fr">{{ t.name }}</span><span class="tag">Coming soon</span></div><p class="sm">{{ t.short }}</p></div>
+        }
+      </div>
+    </section>
+  </div>
+</div>

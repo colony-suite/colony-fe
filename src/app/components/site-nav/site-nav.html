@@ -22,8 +22,18 @@
         <app-icon [name]="theme.isDark() ? 'sun' : 'moon'" />
       </button>
       @if (auth.user(); as u) {
-        <span class="who" [attr.title]="u.email">{{ u.name }}</span>
-        <button type="button" class="pill-light navlogin" (click)="logout()">Log out</button>
+        <div class="acct">
+          <button type="button" class="icon-btn" aria-label="Your account" [attr.aria-expanded]="acctOpen()" (click)="acctOpen.set(!acctOpen())">
+            <span class="av" aria-hidden="true">{{ auth.initial() }}</span>
+          </button>
+          @if (acctOpen()) {
+            <div class="acctmenu">
+              <div class="acctwho"><div class="acctname">{{ u.name }}</div><div class="acctmail">{{ u.email }}</div></div>
+              <a routerLink="/dashboard" class="mi" (click)="acctOpen.set(false)"><app-icon name="path" [path]="dashIcon" />Dashboard</a>
+              <button type="button" class="mi" (click)="logout()"><app-icon name="path" [path]="signOutIcon" />Sign out</button>
+            </div>
+          }
+        </div>
       } @else {
         <a routerLink="/login" class="pill-light navlogin">Log in</a>
       }
@@ -52,10 +62,7 @@
           </a>
         }
       }
-      @if (auth.user(); as u) {
-        <p class="mwho">Logged in as <strong>{{ u.name }}</strong></p>
-        <button type="button" class="pill-light big" (click)="closeMenu(); logout()">Log out</button>
-      } @else {
+      @if (!auth.user()) {
         <a routerLink="/login" class="pill-light big" style="margin-top: 16px" (click)="closeMenu()">Log in</a>
       }
       <a [href]="github" target="_blank" rel="noopener" class="pill-dark big" (click)="closeMenu()">Follow the build</a>
