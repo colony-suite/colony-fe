@@ -1,0 +1,110 @@
+<div class="page">
+  <app-pond-scene [sun]="[1210, 250]" [openWater]="true" />
+
+  <div class="col">
+    <header class="top">
+      <a routerLink="/" aria-label="Colony home" class="brand"><app-logo-mark [size]="36" /><span>Colony</span></a>
+      <div class="topr">
+        <a routerLink="/" class="backlink">Back to site</a>
+        <button type="button" class="iconbtn" (click)="theme.toggle()"
+          [attr.aria-label]="theme.isDark() ? 'Switch to light mode' : 'Switch to dark mode'"
+          [attr.title]="theme.isDark() ? 'Switch to light mode' : 'Switch to dark mode'">
+          <app-icon [name]="theme.isDark() ? 'sun' : 'moon'" />
+        </button>
+      </div>
+    </header>
+
+    <main class="main">
+      <div class="open">
+        @switch (step()) {
+          @case ('request') {
+            <form class="step" novalidate (submit)="sendLink($event)" aria-label="Forgot password">
+              <h1 tabindex="-1">Forgot it? <em>No rush.</em></h1>
+              <p class="plain lead">Leave your email and we’ll send a link to set a new password.</p>
+              <div class="stack">
+                <div class="bar">
+                  <label for="f-email" class="vh">Email</label>
+                  <input id="f-email" class="inp" type="email" autocomplete="email" placeholder="you@example.com"
+                    [value]="email()" (input)="onEmail($any($event.target).value)"
+                    [attr.aria-invalid]="emailBad() ? true : null" [attr.aria-describedby]="emailBad() ? 'f-email-err' : null">
+                  <button type="submit" class="pill main" [disabled]="busy()">{{ busy() ? 'Sending…' : 'Send link' }}</button>
+                </div>
+                @if (emailBad()) { <p class="err" id="f-email-err" role="alert">Enter a valid email, like you&#64;example.com.</p> }
+                @else if (limited()) { <p class="err" role="alert">Too many attempts. Try again in a few minutes.</p> }
+                @if (formErr(); as m) { <p class="err" role="alert">{{ m }}</p> }
+              </div>
+              <a routerLink="/login" class="back">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Back to log in
+              </a>
+            </form>
+          }
+          @case ('sent') {
+            <div class="step sent">
+              <h1 tabindex="-1">Check your <em>inbox.</em></h1>
+              <p class="plain lead">If <strong>{{ email() }}</strong> has a Colony account, a reset link is on its way to it.</p>
+              <p class="plain">Nothing there? Check spam, or <button type="button" class="linkbtn" (click)="resend()" [disabled]="resent() || busy()">{{ resent() ? 'sent again.' : 'send it again.' }}</button></p>
+              @if (limited()) { <p class="err" role="alert">Too many attempts. Try again in a few minutes.</p> }
+              @if (formErr(); as m) { <p class="err" role="alert">{{ m }}</p> }
+              <button type="button" class="linkbtn other" (click)="toRequest()">Use a different email</button>
+            </div>
+          }
+          @case ('reset') {
+            <form class="step" novalidate (submit)="savePw($event)" aria-label="Set a new password">
+              <h1 tabindex="-1">Now, a <em>new one.</em></h1>
+              <div class="two">
+                <div class="fld">
+                  <label for="f-pw">New password</label>
+                  <div class="pwbox">
+                    <input id="f-pw" class="inp" [type]="showPw() ? 'text' : 'password'" autocomplete="new-password"
+                      [value]="pw1()" (input)="pw1.set($any($event.target).value)" aria-describedby="f-rules"
+                      [attr.aria-invalid]="pwFieldErr() ? true : null">
+                    <button type="button" class="eye" (click)="showPw.set(!showPw())"
+                      [attr.aria-label]="showPw() ? 'Hide password' : 'Show password'" [attr.title]="showPw() ? 'Hide password' : 'Show password'">
+                      <app-icon [name]="showPw() ? 'eye-off' : 'eye'" />
+                    </button>
+                  </div>
+                </div>
+                <div class="fld">
+                  <label for="f-pw2">Type it again</label>
+                  <div class="pwbox">
+                    <input id="f-pw2" class="inp" [type]="showPw() ? 'text' : 'password'" autocomplete="new-password"
+                      [value]="pw2()" (input)="pw2.set($any($event.target).value)">
+                    <button type="button" class="eye" (click)="showPw.set(!showPw())"
+                      [attr.aria-label]="showPw() ? 'Hide password' : 'Show password'" [attr.title]="showPw() ? 'Hide password' : 'Show password'">
+                      <app-icon [name]="showPw() ? 'eye-off' : 'eye'" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <ul id="f-rules" class="rules" aria-label="Password rules">
+                @for (r of rules; track r; let i = $index) {
+                  <li class="rule" [class.ok]="checks()[i]"><span class="dot" aria-hidden="true">{{ checks()[i] ? '✓' : '○' }}</span>{{ r }}</li>
+                }
+              </ul>
+              @if (pwErr()) { <p class="err" role="alert">Tick off every rule below the passwords, then save.</p> }
+              @if (pwFieldErr(); as m) { <p class="err" role="alert">{{ m }}</p> }
+              @if (formErr(); as m) { <p class="err" role="alert">{{ m }}</p> }
+              <button type="submit" class="pill main cta" [disabled]="busy()">{{ busy() ? 'Saving…' : 'Save new password' }}</button>
+            </form>
+          }
+          @case ('done') {
+            <div class="step">
+              <h1 tabindex="-1">All calm <em>again.</em></h1>
+              <p class="plain lead">Your new password is saved. Use it to log in to any Colony tool.</p>
+              <a routerLink="/login" class="pill main cta">Log in</a>
+            </div>
+          }
+          @case ('expired') {
+            <div class="step">
+              <h1 tabindex="-1">That link <em>has run out.</em></h1>
+              <p class="plain lead">Reset links work once, and only for a short time. We can send you a fresh one.</p>
+              <button type="button" class="pill main cta" (click)="toRequest()">Get a new link</button>
+            </div>
+          }
+        }
+      </div>
+    </main>
+
+    <footer class="foot"><span>Colony is a family of open-source developer tools.</span><span>One account works across every Colony tool. Nothing is sold or shared.</span></footer>
+  </div>
+</div>
