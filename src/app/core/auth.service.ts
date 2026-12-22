@@ -1,5 +1,5 @@
 import { HttpClient, HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import { Observable, catchError, finalize, firstValueFrom, shareReplay, switchMap, throwError } from 'rxjs';
 
 /**
@@ -19,6 +19,8 @@ export class AuthService {
   private readonly http = inject(HttpClient);
   /** The logged-in user, or null. */
   readonly user = signal<User | null>(null);
+  /** First letter of the name, for avatars. */
+  readonly initial = computed(() => (this.user()?.name.trim()[0] ?? '?').toUpperCase());
 
   private loading?: Promise<void>;
 

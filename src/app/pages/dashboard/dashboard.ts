@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
 import { ThemeService } from '../../core/theme.service';
@@ -18,7 +18,6 @@ export class Dashboard {
   protected readonly theme = inject(ThemeService);
   private readonly router = inject(Router);
   protected readonly menuOpen = signal(false);
-  protected readonly initial = computed(() => (this.auth.user()?.name.trim()[0] ?? '?').toUpperCase());
   protected readonly signOutIcon = 'M14 4H5v16h9M10 12h11M17.5 8.5L21 12l-3.5 3.5';
 
   protected readonly tabs = [

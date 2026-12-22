@@ -21,7 +21,7 @@
       </button>
       <div class="acct">
         <button type="button" class="ico" aria-label="Your account" [attr.aria-expanded]="menuOpen()" (click)="menuOpen.set(!menuOpen())">
-          <span class="av" aria-hidden="true">{{ initial() }}</span>
+          <span class="av" aria-hidden="true">{{ auth.initial() }}</span>
         </button>
         @if (menuOpen()) {
           <div class="menu">

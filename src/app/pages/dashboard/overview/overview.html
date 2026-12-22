@@ -19,7 +19,7 @@
 
     <div class="g2">
       <a routerLink="/dashboard/profile" class="card lift row">
-        <span class="av big" aria-hidden="true">{{ initial() }}</span>
+        <span class="av big" aria-hidden="true">{{ auth.initial() }}</span>
         <span class="grow"><span class="fr name">{{ user()?.name }}</span><span class="sm">{{ user()?.email }}</span></span>
         <app-icon name="path" [path]="arrow" />
       </a>
