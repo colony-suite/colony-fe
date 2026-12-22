@@ -4,16 +4,33 @@
   <div class="stack">
     <section class="card">
       <h2 style="margin-bottom: 12px">Signed in</h2>
-      <p style="color: var(--muted)">Each tool keeps its own data. Colony only records when you signed in.</p>
-      <p class="strong" style="margin-top: 18px">Nothing yet. Open a tool and it shows up here.</p>
-    </section>
-    <section class="card">
-      <h2>Coming soon</h2>
-      <div class="soon">
-        @for (t of tools; track t.name) {
-          <div><div class="row"><span class="fr">{{ t.name }}</span><span class="tag">Coming soon</span></div><p class="sm">{{ t.short }}</p></div>
+      <p class="copy">Each tool keeps its own data. Colony only records when you signed in.</p>
+      @if (signIns(); as list) {
+        @if (list.length) {
+          <div style="margin-top: 18px; overflow-x: auto">
+            <table>
+              <thead><tr><th scope="col" class="sm" style="width: 40%">Tool</th><th scope="col" class="sm" style="width: 30%">First sign-in</th><th scope="col" class="sm" style="width: 30%">Last sign-in</th></tr></thead>
+              <tbody>
+                @for (t of list; track t.id) {
+                  <tr><th scope="row"><a [href]="t.url" target="_blank" rel="noopener">Open {{ t.name }}</a></th><td>{{ when(t.firstSignedInAt) }}</td><td>{{ when(t.lastSignedInAt) }}</td></tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else {
+          <p class="strong" style="margin-top: 18px">Nothing yet. Open a tool and it shows up here.</p>
         }
-      </div>
+      }
     </section>
+    @if (soon().length) {
+      <section class="card">
+        <h2>Coming soon</h2>
+        <div class="soon">
+          @for (t of soon(); track t.name) {
+            <div><div class="row"><span class="fr">{{ t.name }}</span><span class="tag">Coming soon</span></div><p class="sm">{{ t.short }}</p></div>
+          }
+        </div>
+      </section>
+    }
   </div>
 </div>

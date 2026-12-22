@@ -24,7 +24,7 @@
       @if (auth.user(); as u) {
         <div class="acct">
           <button type="button" class="icon-btn" aria-label="Your account" [attr.aria-expanded]="acctOpen()" (click)="acctOpen.set(!acctOpen())">
-            <span class="av" aria-hidden="true">{{ auth.initial() }}</span>
+            <span class="av" aria-hidden="true">@if (auth.user()?.avatarUrl; as src) { <img [src]="src" alt=""> } @else { {{ auth.initial() }} }</span>
           </button>
           @if (acctOpen()) {
             <div class="acctmenu">
