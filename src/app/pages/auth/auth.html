@@ -1,19 +1,5 @@
 <div class="page">
-  <svg class="bg" aria-hidden="true" viewBox="0 0 1440 960" preserveAspectRatio="xMidYMax slice">
-    <rect width="1440" height="960" class="sky"/>
-    <g class="stars"><circle cx="90" cy="70" r="2"/><circle cx="210" cy="140" r="1.5"/><circle cx="340" cy="60" r="2"/><circle cx="560" cy="90" r="1.6"/><circle cx="720" cy="40" r="1.5"/><circle cx="860" cy="120" r="2"/><circle cx="1010" cy="60" r="1.5"/><circle cx="1180" cy="140" r="2"/><circle cx="1330" cy="70" r="1.6"/><circle cx="640" cy="190" r="1.2"/></g>
-    <circle class="sun" cx="560" cy="170" r="58"/>
-    <g class="moon"><circle cx="560" cy="170" r="46" fill="#EEE9E2"/><circle cx="580" cy="156" r="42" class="skyf"/></g>
-    <path class="h1" d="M0 640 C220 560 420 590 640 620 C860 650 1080 570 1440 600 L1440 960 L0 960Z"/>
-    <path class="tr" d="M40 650 l48 -150 l48 150z M980 650 l48 -150 l48 150z M1060 650 l48 -150 l48 150z M1150 650 l48 -150 l48 150z M1250 650 l48 -150 l48 150z M1340 650 l48 -150 l48 150z"/>
-    <path class="h2" d="M0 720 C260 680 520 700 760 712 C1000 724 1220 690 1440 700 L1440 960 L0 960Z"/>
-    <path class="tr2" d="M0 735 l38 -120 l38 120z M70 735 l38 -120 l38 120z M1100 735 l38 -120 l38 120z M1200 735 l38 -120 l38 120z M1380 735 l38 -120 l38 120z"/>
-    <g transform="translate(250 640)"><rect class="lc" x="104" y="0" width="56" height="26" rx="13"/><rect class="lb2" x="70" y="36" width="124" height="26" rx="13"/><rect class="lb2" x="40" y="72" width="184" height="26" rx="13"/><rect class="lb2" x="12" y="108" width="240" height="26" rx="13"/></g>
-    <rect x="0" y="770" width="1440" height="190" class="pond"/>
-    <path class="wave lw" [attr.d]="wave1" fill="none" stroke-width="5" stroke-linecap="round"/>
-    <path class="wave lw" [attr.d]="wave2" fill="none" stroke-width="3" stroke-linecap="round" opacity=".55"/>
-    <g class="swim"><g transform="translate(1500 835)"><ellipse cx="0" cy="0" rx="24" ry="9" fill="#8A5A42"/><circle cx="-20" cy="-5" r="9" fill="#8A5A42"/><circle cx="-24" cy="-7" r="1.8" fill="#1C2329"/><path d="M26,0 q18,-2 28,5" stroke="#6E4634" stroke-width="8" stroke-linecap="round" fill="none"/></g></g>
-  </svg>
+  <app-pond-scene />
 
   <div class="col">
     <header class="top">
@@ -69,7 +55,7 @@
             <div class="field">
               <div class="pwhead">
                 <label for="pw">Password</label>
-                @if (isLogin) { <a href="#forgot" class="small">Forgot password?</a> }
+                @if (isLogin) { <a routerLink="/forgot-password" class="small">Forgot password?</a> }
               </div>
               <div class="pwbox">
                 <input id="pw" class="inp" [type]="showPw() ? 'text' : 'password'"

@@ -5,11 +5,12 @@ import { ThemeService } from '../../core/theme.service';
 import { AuthService, FormErrors, errorMessage } from '../../core/auth.service';
 import { Icon } from '../../components/icon/icon';
 import { LogoMark } from '../../components/logo-mark/logo-mark';
+import { PondScene } from '../../components/pond-scene/pond-scene';
 
 /** Log in and Sign up share one Pond scene; the route (`data.mode`) picks the form. */
 @Component({
   selector: 'app-auth',
-  imports: [RouterLink, Icon, LogoMark],
+  imports: [RouterLink, Icon, LogoMark, PondScene],
   templateUrl: './auth.html',
   styleUrl: './auth.css',
 })
@@ -27,8 +28,6 @@ export class Auth {
   protected readonly showRules = computed(() => this.pw().length > 0);
   protected readonly busy = signal(false);
   protected readonly errors = signal<FormErrors>({ fields: {} });
-  protected readonly wave1 = 'M0,800 q20,-10 40,0' + ' t40,0'.repeat(35);
-  protected readonly wave2 = 'M60,850 q20,-10 40,0' + ' t40,0'.repeat(35);
 
   protected go(mode: 'login' | 'signup'): void { void this.router.navigateByUrl('/' + mode); }
 

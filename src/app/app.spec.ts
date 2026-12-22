@@ -10,6 +10,7 @@ import { ThemeService } from './core/theme.service';
 import { AuthService, errorMessage, refreshOn401 } from './core/auth.service';
 import { authGuard } from './core/auth.guard';
 import { ActivatedRouteSnapshot, Router, RouterStateSnapshot, UrlTree } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
 
 describe('App', () => {
   it('creates the app and applies a theme class to <html>', () => {
@@ -80,6 +81,26 @@ describe('AuthService', () => {
     http.verify();
   });
 
+  it('asks for a reset link', async () => {
+    const { auth, http } = setup();
+    const done = auth.forgotPassword(user.email);
+    const req = http.expectOne('/api/auth/forgot-password');
+    expect(req.request.body).toEqual({ email: user.email });
+    req.flush(null, { status: 202, statusText: 'Accepted' });
+    await done;
+  });
+
+  it('resets the password and drops the user, whose sessions are now revoked', async () => {
+    const { auth, http } = setup();
+    auth.user.set(user);
+    const done = auth.resetPassword('tok', 'Abcdef1!');
+    const req = http.expectOne('/api/auth/reset-password');
+    expect(req.request.body).toEqual({ token: 'tok', newPassword: 'Abcdef1!' });
+    req.flush(null, { status: 204, statusText: 'No Content' });
+    await done;
+    expect(auth.user()).toBeNull();
+  });
+
   it('does not refresh on a wrong password', async () => {
     const { auth, http } = setup();
     const done = auth.login({ email: user.email, password: 'x', keepLoggedIn: false });
@@ -120,5 +141,84 @@ describe('errorMessage', () => {
     expect(errorMessage(res(400, { error: 'validation_failed', fields: { email: 'bad' } }))).toEqual({ fields: { email: 'bad' } });
     expect(errorMessage(res(401, { error: 'invalid_credentials' })).form).toBe('Wrong email or password.');
     expect(errorMessage(res(0, null)).form).toContain("Can't reach Colony");
+  });
+});
+
+describe('Reset page', () => {
+  const open = async (url: string) => {
+    TestBed.configureTestingModule({
+      providers: [provideRouter(routes), provideHttpClient(withInterceptors([refreshOn401])), provideHttpClientTesting()],
+    });
+    const harness = await RouterTestingHarness.create(url);
+    const http = TestBed.inject(HttpTestingController);
+    const text = () => (harness.routeNativeElement as HTMLElement).textContent ?? '';
+    const settle = async () => { await new Promise(r => setTimeout(r)); harness.detectChanges(); };
+    return { harness, http, text, settle, router: TestBed.inject(Router) };
+  };
+  const fill = (el: HTMLElement, sel: string, v: string) => {
+    const i = el.querySelector<HTMLInputElement>(sel)!;
+    i.value = v;
+    i.dispatchEvent(new Event('input'));
+  };
+  const submit = (el: HTMLElement) => el.querySelector('form')!.dispatchEvent(new Event('submit'));
+
+  it('rejects a bad email without calling the backend', async () => {
+    const { harness, http, text } = await open('/forgot-password');
+    const el = harness.routeNativeElement as HTMLElement;
+    fill(el, '#f-email', 'you.example.com');
+    submit(el);
+    harness.detectChanges();
+    expect(text()).toContain('Enter a valid email');
+    http.verify();
+  });
+
+  it('shows the sent step, and the limit on 429', async () => {
+    const { harness, http, text, settle } = await open('/forgot-password');
+    const el = harness.routeNativeElement as HTMLElement;
+    fill(el, '#f-email', 'ada@example.com');
+    submit(el);
+    http.expectOne('/api/auth/forgot-password').flush({ error: 'too_many_attempts' }, { status: 429, statusText: '' });
+    await settle();
+    expect(text()).toContain('Too many attempts');
+    submit(el);
+    http.expectOne('/api/auth/forgot-password').flush(null, { status: 202, statusText: '' });
+    await settle();
+    expect(text()).toContain('Check your inbox.');
+    expect(text()).toContain('ada@example.com');
+  });
+
+  it('takes the token out of the address bar and saves the new password', async () => {
+    const { harness, http, text, settle, router } = await open('/reset-password?token=secret');
+    await settle();
+    expect(router.url).toBe('/reset-password');
+    const el = harness.routeNativeElement as HTMLElement;
+    fill(el, '#f-pw', 'Abcdef1!');
+    fill(el, '#f-pw2', 'Abcdef1');
+    submit(el);
+    harness.detectChanges();
+    expect(text()).toContain('Tick off every rule');
+    http.verify();
+    fill(el, '#f-pw2', 'Abcdef1!');
+    submit(el);
+    const req = http.expectOne('/api/auth/reset-password');
+    expect(req.request.body).toEqual({ token: 'secret', newPassword: 'Abcdef1!' });
+    req.flush(null, { status: 204, statusText: '' });
+    await settle();
+    expect(text()).toContain('All calm again.');
+  });
+
+  it('shows the expired step for a used link, and without a token', async () => {
+    const used = await open('/reset-password?token=old');
+    const el = used.harness.routeNativeElement as HTMLElement;
+    fill(el, '#f-pw', 'Abcdef1!');
+    fill(el, '#f-pw2', 'Abcdef1!');
+    submit(el);
+    used.http.expectOne('/api/auth/reset-password').flush({ error: 'invalid_reset_token' }, { status: 400, statusText: '' });
+    await used.settle();
+    expect(used.text()).toContain('That link has run out.');
+
+    TestBed.resetTestingModule();
+    const none = await open('/reset-password');
+    expect(none.text()).toContain('That link has run out.');
   });
 });

@@ -42,13 +42,24 @@ export class AuthService {
     await this.login({ email: body.email, password: body.password, keepLoggedIn: false });
   }
 
+  /** Always 202, whether or not the account exists. */
+  async forgotPassword(email: string): Promise<void> {
+    await firstValueFrom(this.http.post(`${API}/forgot-password`, { email }));
+  }
+
+  /** A reset ends every session, this one included. */
+  async resetPassword(token: string, newPassword: string): Promise<void> {
+    await firstValueFrom(this.http.post(`${API}/reset-password`, { token, newPassword }));
+    this.user.set(null);
+  }
+
   async logout(): Promise<void> {
     try { await firstValueFrom(this.http.post(`${API}/logout`, null)); } finally { this.user.set(null); }
   }
 }
 
 /** These answer 401 on purpose (wrong password, dead refresh token): never refresh-and-retry them. */
-const NO_RETRY = ['login', 'signup', 'refresh', 'logout'].map(p => `${API}/${p}`);
+const NO_RETRY = ['login', 'signup', 'refresh', 'logout', 'forgot-password', 'reset-password'].map(p => `${API}/${p}`);
 /** One refresh in flight, shared by every request that hit a 401 at the same time. */
 let refreshing: Observable<unknown> | null = null;
 
