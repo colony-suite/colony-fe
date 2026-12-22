@@ -8,6 +8,8 @@ import { passwordChecks } from './core/password-rules';
 import { routes } from './app.routes';
 import { ThemeService } from './core/theme.service';
 import { AuthService, errorMessage, refreshOn401 } from './core/auth.service';
+import { authGuard } from './core/auth.guard';
+import { ActivatedRouteSnapshot, Router, RouterStateSnapshot, UrlTree } from '@angular/router';
 
 describe('App', () => {
   it('creates the app and applies a theme class to <html>', () => {
@@ -84,6 +86,31 @@ describe('AuthService', () => {
     http.expectOne('/api/auth/login').flush({ error: 'invalid_credentials' }, { status: 401, statusText: 'Unauthorized' });
     await expect(done).rejects.toBeInstanceOf(HttpErrorResponse);
     http.verify();
+  });
+});
+
+describe('authGuard', () => {
+  const run = async (me: { body: object; status: number }) => {
+    TestBed.configureTestingModule({
+      providers: [provideRouter(routes), provideHttpClient(withInterceptors([refreshOn401])), provideHttpClientTesting()],
+    });
+    const http = TestBed.inject(HttpTestingController);
+    const auth = TestBed.inject(AuthService);
+    expect(auth.load()).toBe(auth.load()); // the session is restored once
+    const result = TestBed.runInInjectionContext(() =>
+      authGuard({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot)) as Promise<boolean | UrlTree>;
+    http.expectOne('/api/auth/me').flush(me.body, { status: me.status, statusText: '' });
+    if (me.status === 401) http.expectOne('/api/auth/refresh').flush(null, { status: 401, statusText: '' });
+    return { value: await result, router: TestBed.inject(Router) };
+  };
+
+  it('lets a logged-in user in', async () => {
+    expect((await run({ body: { id: '1', name: 'Ada', email: 'a@b.c' }, status: 200 })).value).toBe(true);
+  });
+
+  it('sends a logged-out visitor to /login', async () => {
+    const { value, router } = await run({ body: { error: 'unauthorized' }, status: 401 });
+    expect(router.serializeUrl(value as UrlTree)).toBe('/login');
   });
 });
 

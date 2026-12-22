@@ -1,0 +1,36 @@
+<div class="shell">
+  <aside class="side">
+    <a routerLink="/" class="brand logo" aria-label="Colony website"><app-logo-mark [size]="38" /><span>Colony</span></a>
+    <nav aria-label="Dashboard" class="snav">
+      @for (t of tabs; track t.path) {
+        <a class="tab" [routerLink]="t.path" routerLinkActive="on" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page">
+          <app-icon name="path" [path]="t.icon" /><span>{{ t.label }}</span>
+        </a>
+      }
+    </nav>
+    <button type="button" class="mi sfoot" (click)="signOut()"><app-icon name="path" [path]="signOutIcon" />Sign out</button>
+  </aside>
+
+  <div class="main">
+    <header class="row top">
+      <a routerLink="/" class="brand mlogo" aria-label="Colony website"><app-logo-mark [size]="38" /><span>Colony</span></a>
+      <button type="button" class="ico" (click)="theme.toggle()"
+        [attr.aria-label]="theme.isDark() ? 'Switch to light mode' : 'Switch to dark mode'"
+        [attr.title]="theme.isDark() ? 'Switch to light mode' : 'Switch to dark mode'">
+        <app-icon [name]="theme.isDark() ? 'sun' : 'moon'" />
+      </button>
+      <div class="acct">
+        <button type="button" class="ico" aria-label="Your account" [attr.aria-expanded]="menuOpen()" (click)="menuOpen.set(!menuOpen())">
+          <span class="av" aria-hidden="true">{{ initial() }}</span>
+        </button>
+        @if (menuOpen()) {
+          <div class="menu">
+            <div class="who"><div class="strong">{{ auth.user()?.name }}</div><div class="sm">{{ auth.user()?.email }}</div></div>
+            <button type="button" class="mi" (click)="signOut()"><app-icon name="path" [path]="signOutIcon" />Sign out</button>
+          </div>
+        }
+      </div>
+    </header>
+    <main><router-outlet /></main>
+  </div>
+</div>

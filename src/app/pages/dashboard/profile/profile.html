@@ -1,0 +1,35 @@
+<div class="in">
+  <h1>Profile</h1>
+  <p class="lede">Used in every Colony tool you sign in to.</p>
+  <div class="prof">
+    <section class="card stack">
+      <div class="row">
+        <span class="av big" aria-hidden="true">{{ initial() }}</span>
+        <button type="button" class="pill" disabled><app-icon name="path" [path]="camera" [size]="18" />Edit profile photo</button>
+        <span class="tag">Coming soon</span>
+      </div>
+      <div class="two">
+        <div>
+          <label for="name" class="lab">Name</label>
+          <input id="name" class="inp" readonly [value]="user()?.name ?? ''" aria-describedby="name-h">
+          <p id="name-h" class="sm help">Changing your name is coming soon.</p>
+        </div>
+        <div>
+          <label for="email" class="lab">Email</label>
+          <input id="email" class="inp" type="email" readonly [value]="user()?.email ?? ''" aria-describedby="email-h">
+          <p id="email-h" class="sm help">Changing your email is coming soon.</p>
+        </div>
+      </div>
+      <div><button type="button" class="pill" disabled>Save changes</button></div>
+    </section>
+    <section class="card">
+      <div class="row thm">
+        <div class="grow"><div class="strong">Theme</div><div class="sm">Saved on this device.</div></div>
+        <div role="group" aria-label="Theme" class="seg">
+          <button type="button" class="tab" [class.on]="!theme.isDark()" [attr.aria-pressed]="!theme.isDark()" (click)="setTheme('light')">Light</button>
+          <button type="button" class="tab" [class.on]="theme.isDark()" [attr.aria-pressed]="theme.isDark()" (click)="setTheme('dark')">Dark</button>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>

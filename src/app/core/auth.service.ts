@@ -20,9 +20,14 @@ export class AuthService {
   /** The logged-in user, or null. */
   readonly user = signal<User | null>(null);
 
-  /** Restores the session on startup. Never throws: logged out or backend down both mean "no user". */
-  async load(): Promise<void> {
-    try { this.user.set(await firstValueFrom(this.http.get<User>(`${API}/me`))); } catch { this.user.set(null); }
+  private loading?: Promise<void>;
+
+  /**
+   * Restores the session once, on startup; later calls (the dashboard guard) wait for that same restore.
+   * Never throws: logged out or backend down both mean "no user".
+   */
+  load(): Promise<void> {
+    return this.loading ??= firstValueFrom(this.http.get<User>(`${API}/me`)).then(u => this.user.set(u), () => this.user.set(null));
   }
 
   async login(body: LoginBody): Promise<void> {

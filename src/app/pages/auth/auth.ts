@@ -47,7 +47,7 @@ export class Auth {
     try {
       if (this.isLogin) await this.auth.login({ email, password: this.pw(), keepLoggedIn: f.has('keepLoggedIn') });
       else await this.auth.signup({ name: String(f.get('name') ?? ''), email, password: this.pw(), acceptedTerms: f.has('acceptedTerms') });
-      await this.router.navigateByUrl('/');
+      await this.router.navigateByUrl('/dashboard');
     } catch (err) {
       this.errors.set(errorMessage(err));
     } finally {
