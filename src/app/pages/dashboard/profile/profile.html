@@ -2,25 +2,31 @@
   <h1>Profile</h1>
   <p class="lede">Used in every Colony tool you sign in to.</p>
   <div class="prof">
-    <section class="card stack">
-      <div class="row">
-        <span class="av big" aria-hidden="true">{{ auth.initial() }}</span>
-        <button type="button" class="pill" disabled><app-icon name="path" [path]="camera" [size]="18" />Edit profile photo</button>
-        <span class="tag">Coming soon</span>
-      </div>
-      <div class="two">
-        <div>
-          <label for="name" class="lab">Name</label>
-          <input id="name" class="inp" readonly [value]="user()?.name ?? ''" aria-describedby="name-h">
-          <p id="name-h" class="sm help">Changing your name is coming soon.</p>
+    <section class="card">
+      <form class="stack" (submit)="save($event)" novalidate>
+        <div class="row">
+          <span class="av big" aria-hidden="true">
+            @if (user()?.avatarUrl; as src) { <img [src]="src" alt=""> } @else { {{ auth.initial() }} }
+          </span>
+          <button type="button" class="pill" disabled><app-icon name="path" [path]="camera" [size]="18" />Edit profile photo</button>
+          <span class="tag">Coming soon</span>
         </div>
-        <div>
-          <label for="email" class="lab">Email</label>
-          <input id="email" class="inp" type="email" readonly [value]="user()?.email ?? ''" aria-describedby="email-h">
-          <p id="email-h" class="sm help">Changing your email is coming soon.</p>
+        <div class="two">
+          <div>
+            <label for="name" class="lab">Name</label>
+            <input id="name" class="inp" autocomplete="name" maxlength="100" [value]="draft()" (input)="draft.set($any($event.target).value)"
+              [attr.aria-invalid]="errors().fields['name'] ? true : null" [attr.aria-describedby]="errors().fields['name'] ? 'name-err' : null">
+            @if (errors().fields['name']; as m) { <p id="name-err" class="err">Name {{ m }}.</p> }
+          </div>
+          <div>
+            <label for="email" class="lab">Email</label>
+            <input id="email" class="inp" type="email" readonly [value]="user()?.email ?? ''" aria-describedby="email-h">
+            <p id="email-h" class="sm help">Changing your email is coming soon.</p>
+          </div>
         </div>
-      </div>
-      <div><button type="button" class="pill" disabled>Save changes</button></div>
+        @if (errors().form; as m) { <p class="err" role="alert">{{ m }}</p> }
+        <div><button type="submit" class="pill dk" [disabled]="unchanged() || busy()">Save changes</button></div>
+      </form>
     </section>
     <section class="card">
       <div class="row thm">

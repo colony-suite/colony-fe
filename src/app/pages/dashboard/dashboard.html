@@ -21,7 +21,7 @@
       </button>
       <div class="acct">
         <button type="button" class="ico" aria-label="Your account" [attr.aria-expanded]="menuOpen()" (click)="menuOpen.set(!menuOpen())">
-          <span class="av" aria-hidden="true">{{ auth.initial() }}</span>
+          <span class="av" aria-hidden="true">@if (auth.user()?.avatarUrl; as src) { <img [src]="src" alt=""> } @else { {{ auth.initial() }} }</span>
         </button>
         @if (menuOpen()) {
           <div class="menu">
@@ -34,3 +34,5 @@
     <main><router-outlet /></main>
   </div>
 </div>
+
+@if (toast.text(); as t) { <div class="toast" role="status">{{ t }}</div> }

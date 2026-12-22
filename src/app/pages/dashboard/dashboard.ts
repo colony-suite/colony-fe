@@ -2,6 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
 import { ThemeService } from '../../core/theme.service';
+import { ToastService } from '../../core/toast.service';
 import { Icon } from '../../components/icon/icon';
 import { LogoMark } from '../../components/logo-mark/logo-mark';
 
@@ -16,6 +17,7 @@ import { LogoMark } from '../../components/logo-mark/logo-mark';
 export class Dashboard {
   protected readonly auth = inject(AuthService);
   protected readonly theme = inject(ThemeService);
+  protected readonly toast = inject(ToastService);
   private readonly router = inject(Router);
   protected readonly menuOpen = signal(false);
   protected readonly signOutIcon = 'M14 4H5v16h9M10 12h11M17.5 8.5L21 12l-3.5 3.5';

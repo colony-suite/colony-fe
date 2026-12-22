@@ -9,7 +9,7 @@ import { Observable, catchError, finalize, firstValueFrom, shareReplay, switchMa
  */
 const API = '/api/auth';
 
-export interface User { id: string; name: string; email: string; }
+export interface User { id: string; name: string; email: string; avatarUrl?: string | null; emailVerified?: boolean; createdAt?: string; }
 export interface LoginBody { email: string; password: string; keepLoggedIn: boolean; }
 export interface SignupBody { name: string; email: string; password: string; acceptedTerms: boolean; }
 export interface FormErrors { form?: string; fields: Record<string, string>; }
@@ -29,7 +29,7 @@ export class AuthService {
    * Never throws: logged out or backend down both mean "no user".
    */
   load(): Promise<void> {
-    return this.loading ??= firstValueFrom(this.http.get<User>(`${API}/me`)).then(u => this.user.set(u), () => this.user.set(null));
+    return this.loading ??= firstValueFrom(this.http.get<User>('/api/account/me')).then(u => this.user.set(u), () => this.user.set(null));
   }
 
   async login(body: LoginBody): Promise<void> {
@@ -68,6 +68,7 @@ const MESSAGES: Record<string, string> = {
   invalid_credentials: 'Wrong email or password.',
   email_taken: 'That email already has an account.',
   too_many_attempts: 'Too many attempts. Try again in a few minutes.',
+  invalid_password: 'That password is wrong.',
 };
 
 /** Turns the backend's `{error, fields}` body into what the form shows. */

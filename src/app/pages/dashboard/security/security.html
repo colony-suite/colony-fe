@@ -4,17 +4,63 @@
   <div class="stack">
     <section class="card row">
       <div class="grow"><h2>Password</h2><p class="sm" style="margin-top: 4px">Changing it signs you out on your other devices.</p></div>
-      <span class="tag">Coming soon</span>
-      <button type="button" class="pill" disabled><app-icon name="path" [path]="lock" [size]="18" />Change password</button>
+      <button type="button" class="pill lt2" (click)="openPassword()"><app-icon name="path" [path]="lock" [size]="18" />Change password</button>
     </section>
     <section class="card">
       <h2 style="margin-bottom: 20px">Where you’re signed in</h2>
-      <div class="row" style="padding: 14px 0; border-bottom: 1px solid var(--line)">
-        <span style="width: 44px; height: 44px; border-radius: 4px; background: var(--sunk); color: var(--ink); display: inline-flex; align-items: center; justify-content: center"><app-icon name="path" [path]="screen" /></span>
-        <div class="grow strong">This browser</div>
-        <span class="tag now">This device</span>
-      </div>
-      <p class="sm" style="padding-top: 18px">Seeing and signing out your other devices is coming soon.</p>
+      @if (loadError()) {
+        <p class="err" role="alert">Couldn’t load your sessions. Please try again.</p>
+      } @else if (sessions(); as list) {
+        @for (s of list; track s.id) {
+          <div class="row sess">
+            <span class="dev"><app-icon name="path" [path]="isPhone(s.userAgent) ? phone : screen" /></span>
+            <div class="grow">
+              <div class="strong">{{ deviceName(s.userAgent) }}</div>
+              <div class="sm">{{ s.current ? 'Active now' : when(s.lastUsedAt) }} · signed in {{ day(s.createdAt) }}</div>
+            </div>
+            @if (s.current) {
+              <span class="tag now">This device</span>
+            } @else {
+              <button type="button" class="pill lt2" (click)="end(s)" [attr.aria-label]="'Sign out ' + deviceName(s.userAgent)">Sign out</button>
+            }
+          </div>
+        }
+        <div class="row" style="padding-top: 18px">
+          @if (others()) {
+            <button type="button" class="pill lt2" (click)="endOthers()">Sign out everywhere else</button>
+          } @else {
+            <span class="sm">You are only signed in here.</span>
+          }
+        </div>
+      } @else {
+        <p class="sm">Loading…</p>
+      }
     </section>
   </div>
 </div>
+
+@if (pwOpen()) {
+  <app-dialog title="Change your password" (closed)="pwOpen.set(false)">
+    <form class="stack" style="gap: 16px" (submit)="savePassword($event)" novalidate>
+      <div>
+        <label for="cur" class="lab">Current password</label>
+        <input id="cur" class="inp" autofocus type="password" autocomplete="current-password" [value]="cur()" (input)="cur.set($any($event.target).value)">
+      </div>
+      <div>
+        <label for="new" class="lab">New password</label>
+        <input id="new" class="inp" type="password" autocomplete="new-password" aria-describedby="new-r" [value]="pw()" (input)="pw.set($any($event.target).value)">
+        <ul id="new-r" class="rules">
+          @for (r of rules; track r; let i = $index) {
+            <li [class.ok]="checks()[i]">{{ checks()[i] ? '✓' : '○' }} {{ r }}</li>
+          }
+        </ul>
+      </div>
+      @if (errors().form; as m) { <p class="err" role="alert">{{ m }}</p> }
+      @for (f of errors().fields | keyvalue; track f.key) { <p class="err" role="alert">{{ f.key === 'newPassword' ? 'New password' : 'Current password' }} {{ f.value }}.</p> }
+      <div class="row">
+        <button type="submit" class="pill dk" [disabled]="!pwOk() || busy()">Change password</button>
+        <button type="button" class="pill lt2" (click)="pwOpen.set(false)">Cancel</button>
+      </div>
+    </form>
+  </app-dialog>
+}
