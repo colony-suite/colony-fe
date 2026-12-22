@@ -15,6 +15,11 @@ npm test                                      # unit tests (Vitest, via ng test)
 npx ng test --include src/app/app.spec.ts     # one spec file
 ```
 
+Login and signup talk to [`colony-be`](https://github.com/colony-suite/colony-be). Run it on
+`http://localhost:8080` (see its README); `npm start` proxies `/api` there through `proxy.conf.json`, so
+the browser sees one origin and the session cookies and CSRF header work. In production the reverse proxy
+must serve `/api` from the same origin as the site. Without the backend the site still runs, logged out.
+
 ## Workflow and naming
 
 The workflow (issue, branch from `develop`, PR into `develop`) and the naming rules for issues,

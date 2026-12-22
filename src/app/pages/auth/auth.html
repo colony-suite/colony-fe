@@ -59,11 +59,11 @@
 
             @if (!isLogin) {
               <div class="row">
-                <div class="field"><label for="name">Name</label><input id="name" class="inp" type="text" autocomplete="name" placeholder="Your name"></div>
-                <div class="field"><label for="semail">Email</label><input id="semail" class="inp" type="email" autocomplete="email" placeholder="you@example.com"></div>
+                <div class="field"><label for="name">Name</label><input id="name" class="inp" type="text" autocomplete="name" placeholder="Your name" name="name" [attr.aria-invalid]="errors().fields['name'] ? true : null" [attr.aria-describedby]="describedBy('name')">@if (errors().fields['name']; as m) { <p class="err" id="name-err">{{ m }}</p> }</div>
+                <div class="field"><label for="semail">Email</label><input id="semail" class="inp" type="email" autocomplete="email" placeholder="you@example.com" name="email" [attr.aria-invalid]="errors().fields['email'] ? true : null" [attr.aria-describedby]="describedBy('email')">@if (errors().fields['email']; as m) { <p class="err" id="email-err">{{ m }}</p> }</div>
               </div>
             } @else {
-              <div class="field"><label for="email">Email</label><input id="email" class="inp" type="email" autocomplete="email" placeholder="you@example.com"></div>
+              <div class="field"><label for="email">Email</label><input id="email" class="inp" type="email" autocomplete="email" placeholder="you@example.com" name="email" [attr.aria-invalid]="errors().fields['email'] ? true : null" [attr.aria-describedby]="describedBy('email')">@if (errors().fields['email']; as m) { <p class="err" id="email-err">{{ m }}</p> }</div>
             }
 
             <div class="field">
@@ -74,13 +74,15 @@
               <div class="pwbox">
                 <input id="pw" class="inp" [type]="showPw() ? 'text' : 'password'"
                   [attr.autocomplete]="isLogin ? 'current-password' : 'new-password'"
-                  [attr.aria-describedby]="!isLogin && showRules() ? 'pw-rules' : null"
+                  [attr.aria-invalid]="errors().fields['password'] ? true : null"
+                  [attr.aria-describedby]="describedBy('password', !isLogin && showRules() ? 'pw-rules' : null)"
                   [value]="pw()" (input)="pw.set($any($event.target).value)" style="padding-right: 52px">
                 <button type="button" class="eye" (click)="showPw.set(!showPw())"
                   [attr.aria-label]="showPw() ? 'Hide password' : 'Show password'" [attr.title]="showPw() ? 'Hide password' : 'Show password'">
                   <app-icon [name]="showPw() ? 'eye-off' : 'eye'" />
                 </button>
               </div>
+              @if (errors().fields['password']; as m) { <p class="err" id="password-err">{{ m }}</p> }
               @if (!isLogin && showRules()) {
                 <ul id="pw-rules" class="rules" aria-label="Password rules">
                   @for (r of rules; track r; let i = $index) {
@@ -91,11 +93,14 @@
             </div>
 
             @if (isLogin) {
-              <label class="check"><input type="checkbox" class="chk" checked> Keep me logged in on this device</label>
-              <button type="submit" class="pill main">Log in</button>
+              <label class="check"><input type="checkbox" class="chk" name="keepLoggedIn" checked> Keep me logged in on this device</label>
+              @if (errors().form; as m) { <p class="err" role="alert">{{ m }}</p> }
+              <button type="submit" class="pill main" [disabled]="busy()">{{ busy() ? 'Logging in…' : 'Log in' }}</button>
             } @else {
-              <label class="check"><input type="checkbox" class="chk"> <span>I agree to the <a href="#terms">Terms</a> and <a href="#privacy">Privacy note</a>.</span></label>
-              <button type="submit" class="pill main">Create account</button>
+              <label class="check"><input type="checkbox" class="chk" name="acceptedTerms" [attr.aria-invalid]="errors().fields['acceptedTerms'] ? true : null" [attr.aria-describedby]="describedBy('acceptedTerms')"> <span>I agree to the <a href="#terms">Terms</a> and <a href="#privacy">Privacy note</a>.</span></label>
+              @if (errors().fields['acceptedTerms']; as m) { <p class="err" id="acceptedTerms-err">{{ m }}</p> }
+              @if (errors().form; as m) { <p class="err" role="alert">{{ m }}</p> }
+              <button type="submit" class="pill main" [disabled]="busy()">{{ busy() ? 'Creating account…' : 'Create account' }}</button>
             }
 
             <div class="divd"><span></span>{{ isLogin ? 'or log in with' : 'or sign up with' }}<span></span></div>

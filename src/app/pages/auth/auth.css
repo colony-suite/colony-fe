@@ -91,3 +91,8 @@ label { font-size: 14px; font-weight: 600; color: var(--ink); }
 }
 @media (max-height: 700px) { .sub { display: none; } h1 { font-size: 28px; } }
 @media (max-width: 640px) and (max-height: 900px) { form { gap: 10px; } .sub { display: none; } }
+
+/* Errors from colony-be. Not in the design files: kept to existing tokens. */
+.err { margin: 0; color: var(--claytx); font-size: 13px; font-weight: 500; }
+.inp[aria-invalid="true"] { border-color: var(--clay); }
+.pill.main:disabled { opacity: .7; cursor: progress; }

@@ -21,7 +21,12 @@
         [attr.title]="theme.isDark() ? 'Switch to light mode' : 'Switch to dark mode'">
         <app-icon [name]="theme.isDark() ? 'sun' : 'moon'" />
       </button>
-      <a routerLink="/login" class="pill-light navlogin">Log in</a>
+      @if (auth.user(); as u) {
+        <span class="who" [attr.title]="u.email">{{ u.name }}</span>
+        <button type="button" class="pill-light navlogin" (click)="logout()">Log out</button>
+      } @else {
+        <a routerLink="/login" class="pill-light navlogin">Log in</a>
+      }
       <a [href]="github" target="_blank" rel="noopener" class="pill-dark gh" aria-label="Follow the build on GitHub" title="Follow the build">
         <app-icon name="github" />
       </a>
@@ -47,7 +52,12 @@
           </a>
         }
       }
-      <a routerLink="/login" class="pill-light big" style="margin-top: 16px" (click)="closeMenu()">Log in</a>
+      @if (auth.user(); as u) {
+        <p class="mwho">Logged in as <strong>{{ u.name }}</strong></p>
+        <button type="button" class="pill-light big" (click)="closeMenu(); logout()">Log out</button>
+      } @else {
+        <a routerLink="/login" class="pill-light big" style="margin-top: 16px" (click)="closeMenu()">Log in</a>
+      }
       <a [href]="github" target="_blank" rel="noopener" class="pill-dark big" (click)="closeMenu()">Follow the build</a>
     </div>
   </div>

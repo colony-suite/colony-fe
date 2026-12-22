@@ -1,5 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { AuthService } from '../../core/auth.service';
 import { SITE } from '../../core/site.config';
 import { ThemeService } from '../../core/theme.service';
 import { Icon } from '../icon/icon';
@@ -15,6 +16,8 @@ interface NavItem { label: string; route: string; fragment?: string; icon: strin
 })
 export class SiteNav {
   protected readonly theme = inject(ThemeService);
+  protected readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
   protected readonly github = SITE.githubUrl;
   protected readonly menuOpen = signal(false);
 
@@ -27,4 +30,10 @@ export class SiteNav {
   ];
 
   protected closeMenu(): void { this.menuOpen.set(false); }
+
+  protected async logout(): Promise<void> {
+    // the session is cleared locally even if the request fails
+    await this.auth.logout().catch(() => {});
+    await this.router.navigateByUrl('/');
+  }
 }
