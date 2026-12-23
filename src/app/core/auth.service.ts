@@ -29,7 +29,7 @@ export class AuthService {
    * Never throws: logged out or backend down both mean "no user".
    */
   load(): Promise<void> {
-    return this.loading ??= firstValueFrom(this.http.get<User>(`${API}/me`)).then(u => this.user.set(u), () => this.user.set(null));
+    return this.loading ??= firstValueFrom(this.http.get<User>('/api/account/me')).then(u => this.user.set(u), () => this.user.set(null));
   }
 
   async login(body: LoginBody): Promise<void> {
@@ -50,6 +50,16 @@ export class AuthService {
   /** A reset ends every session, this one included. */
   async resetPassword(token: string, newPassword: string): Promise<void> {
     await firstValueFrom(this.http.post(`${API}/reset-password`, { token, newPassword }));
+    this.user.set(null);
+  }
+
+  async updateName(name: string): Promise<void> {
+    this.user.set(await firstValueFrom(this.http.patch<User>('/api/account/me', { name })));
+  }
+
+  /** The backend clears the cookies; a wrong password is a 400 `invalid_password`. */
+  async deleteAccount(password: string): Promise<void> {
+    await firstValueFrom(this.http.delete('/api/account', { body: { password } }));
     this.user.set(null);
   }
 
@@ -78,6 +88,7 @@ export const refreshOn401: HttpInterceptorFn = (req, next) => {
 const MESSAGES: Record<string, string> = {
   invalid_credentials: 'Wrong email or password.',
   email_taken: 'That email already has an account.',
+  invalid_password: 'That password isn’t right.',
   too_many_attempts: 'Too many attempts. Try again in a few minutes.',
 };
 

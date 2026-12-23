@@ -30,6 +30,21 @@ a.card { text-decoration: none; color: inherit; }
 .soon .row { justify-content: space-between; gap: 8px; }
 .soon .fr { font-size: 22px; }
 .soon .sm { margin-top: 8px; }
+/* Buttons, fields and dialogs from the design */
+.dk { background: var(--btn); color: var(--btnt); }
+.lt2 { background: var(--chip); color: var(--ink); }
+.bad { background: transparent; color: var(--warn); box-shadow: inset 0 0 0 1.5px var(--warn); }
+.pill:not(:disabled):hover { filter: brightness(1.06); }
+.lab { display: block; font-size: 14px; font-weight: 600; color: var(--ink); margin-bottom: 6px; }
+.inp { width: 100%; height: 46px; border-radius: 6px; border: 1.5px solid var(--edge); background: var(--field); color: var(--text); padding: 0 16px; font: 400 16px Inter, sans-serif; }
+.inp[readonly] { border-color: var(--line); color: var(--muted); }
+.err { font-size: 14px; color: var(--warn); margin-top: 6px; }
+.rules { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 3px 12px; font-size: 13px; color: var(--muted2); }
+.rules .ok { color: var(--ok); font-weight: 600; }
+dialog { width: calc(100% - 40px); max-width: 560px; max-height: calc(100% - 40px); border: none; background: var(--card); color: var(--text); border-radius: 6px; padding: 32px; box-shadow: 0 30px 80px rgba(0, 0, 0, .3); }
+dialog::backdrop { background: rgba(20, 28, 34, .5); }
+dialog h2 { font-size: 28px; margin: 4px 56px 20px 0; }
+.x { position: absolute; top: 20px; right: 20px; width: 44px; height: 44px; border-radius: 999px; border: none; background: var(--chip); color: var(--ink); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .in { animation: none; } .lift { transition: none; } }
 @media (max-width: 860px) { .soon { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 640px) { .card { padding: 22px; } }
+@media (max-width: 640px) { .card, dialog { padding: 22px; } .rules { grid-template-columns: 1fr; } }

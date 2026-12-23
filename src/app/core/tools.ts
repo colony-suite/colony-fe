@@ -1,3 +1,5 @@
+import { httpResource } from '@angular/common/http';
+
 export interface Tool {
   name: string;
   /** Position on the pond map, in percent. */
@@ -20,3 +22,13 @@ export const TOOLS: Tool[] = [
   { name: 'Canal', short: 'A reverse proxy with routing, health checks and TLS.', x: 13, y: 60, replaces: 'Nginx and Traefik', status: 'Later', body: 'A reverse proxy with routing, rate limits, health checks and TLS.', meaning: 'Beavers dig canals to move things between lodges.' },
   { name: 'Chisel', short: 'A coding agent that works until the task is done.', x: 20, y: 25, replaces: 'Claude Code', status: 'Later', body: 'A coding agent that reads files, edits them and runs commands until the task is done.', meaning: 'A beaver’s teeth shape wood like the agent shapes code.' },
 ];
+
+/** A tool in the backend catalogue (`GET /api/tools`). */
+export interface CatalogueTool { id: string; name: string; description: string; url: string; status: 'available' | 'coming_soon'; }
+
+/** A tool this account has signed in to (`GET /api/account/tools`). */
+export interface SignedInTool { id: string; name: string; url: string; firstSignedInAt: string; lastSignedInAt: string; }
+
+/** Call from a field initializer: both need an injection context. */
+export const catalogue = () => httpResource<CatalogueTool[]>(() => '/api/tools', { defaultValue: [] });
+export const signedInTools = () => httpResource<SignedInTool[]>(() => '/api/account/tools', { defaultValue: [] });

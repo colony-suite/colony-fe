@@ -7,6 +7,7 @@
   --water: #9DB0BA; --bar: #33404A; --now: #F6E4DA; --nowt: #83452A;
   --sky: #F1E7DB; --hill: #E2D6C7; --hill2: #D3C4B1; --tree: #8FA3AD; --pond: #C9D5DB;
   --field: #FAF8F5; --track: #F1ECE5; --shadow: rgba(38, 49, 58, .12);
+  --warn: #A23A28; --ok: #3C7550; --edge: #8B8378;
 }
 .dark {
   color-scheme: dark;
@@ -16,6 +17,7 @@
   --water: #6B7F8A; --bar: #EEE9E2; --now: #45302A; --nowt: #F3BFA4;
   --sky: #1F282F; --hill: #28323A; --hill2: #2F3A43; --tree: #3E4E58; --pond: #2A363E;
   --field: #1F272D; --track: #2E3840; --shadow: rgba(0, 0, 0, .35);
+  --warn: #F2A595; --ok: #8CC7A0; --edge: #7C8992;
 }
 
 *, *::before, *::after { box-sizing: border-box; }

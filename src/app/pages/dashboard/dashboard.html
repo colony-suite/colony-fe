@@ -34,3 +34,4 @@
     <main><router-outlet /></main>
   </div>
 </div>
+@if (toast.message(); as m) { <div class="toast in" role="status">{{ m }}</div> }

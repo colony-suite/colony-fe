@@ -4,17 +4,28 @@
   <div class="stack">
     <section class="card">
       <h2 class="head">Your tools</h2>
-      <div class="row empty">
-        <svg width="207" height="150" viewBox="-112 -82 190 138" aria-hidden="true">
-          <g transform="rotate(-10)"><ellipse cx="-62" cy="30" rx="46" ry="16" fill="#5A3A2C"/><path d="M-96 24l60 14M-98 36l60-10M-80 16l20 28M-60 16l-14 28" stroke="#7A5240" stroke-width="2" fill="none"/></g>
-          <ellipse cx="0" cy="0" rx="42" ry="50" fill="#8A5A42"/><ellipse cx="4" cy="10" rx="26" ry="34" fill="#C2926F"/><ellipse cx="-20" cy="48" rx="16" ry="8" fill="#6E4634"/><ellipse cx="22" cy="48" rx="16" ry="8" fill="#6E4634"/><circle cx="-20" cy="-66" r="8" fill="#6E4634"/><circle cx="22" cy="-66" r="8" fill="#6E4634"/><circle cx="0" cy="-46" r="32" fill="#8A5A42"/><ellipse cx="2" cy="-34" rx="18" ry="14" fill="#C2926F"/><circle cx="-12" cy="-54" r="6" fill="#F7F4F0"/><circle cx="14" cy="-54" r="6" fill="#F7F4F0"/><circle cx="-12" cy="-54" r="4" fill="#1C2329"/><circle cx="14" cy="-54" r="4" fill="#1C2329"/><circle cx="-11" cy="-55.5" r="1.3" fill="#FFFFFF"/><circle cx="15" cy="-55.5" r="1.3" fill="#FFFFFF"/><ellipse cx="2" cy="-40" rx="7" ry="5" fill="#33241C"/><rect x="-4" y="-32" width="5.5" height="9" rx="1.5" fill="#F6E4DA"/><rect x="2.5" y="-32" width="5.5" height="9" rx="1.5" fill="#F6E4DA"/><line x1="-48" y1="-6" x2="58" y2="-22" stroke="#A9795A" stroke-width="7" stroke-linecap="round"/><ellipse cx="60" cy="-30" rx="12" ry="6" fill="#8FA3AD" transform="rotate(-30 60 -30)"/><ellipse cx="48" cy="-12" rx="11" ry="5" fill="#9DB0BA" transform="rotate(20 48 -12)"/><ellipse cx="-12" cy="-6" rx="10" ry="7" fill="#6E4634"/><ellipse cx="18" cy="-10" rx="10" ry="7" fill="#6E4634"/>
-        </svg>
-        <div class="grow">
-          <p class="fr" style="font-size: 25px">Nothing stored here yet.</p>
-          <p class="hint">Open your first tool and it shows up here.</p>
-          <button type="button" class="pill" disabled>Cache is coming soon</button>
+      @for (t of signedIn.value(); track t.id) {
+        <div class="row">
+          <div class="grow"><div class="strong" style="font-size: 18px">{{ t.name }}</div><div class="sm">Last sign-in {{ t.lastSignedInAt | date: 'd MMM y, HH:mm' }} · first on {{ t.firstSignedInAt | date: 'd MMM y' }}</div></div>
+          @if (t.url) { <a class="pill dk" [href]="t.url" target="_blank" rel="noopener">Open {{ t.name }}<app-icon name="path" [path]="arrow" [size]="18" /></a> }
         </div>
-      </div>
+      } @empty {
+        <div class="row empty">
+          <svg width="207" height="150" viewBox="-112 -82 190 138" aria-hidden="true">
+            <g transform="rotate(-10)"><ellipse cx="-62" cy="30" rx="46" ry="16" fill="#5A3A2C"/><path d="M-96 24l60 14M-98 36l60-10M-80 16l20 28M-60 16l-14 28" stroke="#7A5240" stroke-width="2" fill="none"/></g>
+            <ellipse cx="0" cy="0" rx="42" ry="50" fill="#8A5A42"/><ellipse cx="4" cy="10" rx="26" ry="34" fill="#C2926F"/><ellipse cx="-20" cy="48" rx="16" ry="8" fill="#6E4634"/><ellipse cx="22" cy="48" rx="16" ry="8" fill="#6E4634"/><circle cx="-20" cy="-66" r="8" fill="#6E4634"/><circle cx="22" cy="-66" r="8" fill="#6E4634"/><circle cx="0" cy="-46" r="32" fill="#8A5A42"/><ellipse cx="2" cy="-34" rx="18" ry="14" fill="#C2926F"/><circle cx="-12" cy="-54" r="6" fill="#F7F4F0"/><circle cx="14" cy="-54" r="6" fill="#F7F4F0"/><circle cx="-12" cy="-54" r="4" fill="#1C2329"/><circle cx="14" cy="-54" r="4" fill="#1C2329"/><circle cx="-11" cy="-55.5" r="1.3" fill="#FFFFFF"/><circle cx="15" cy="-55.5" r="1.3" fill="#FFFFFF"/><ellipse cx="2" cy="-40" rx="7" ry="5" fill="#33241C"/><rect x="-4" y="-32" width="5.5" height="9" rx="1.5" fill="#F6E4DA"/><rect x="2.5" y="-32" width="5.5" height="9" rx="1.5" fill="#F6E4DA"/><line x1="-48" y1="-6" x2="58" y2="-22" stroke="#A9795A" stroke-width="7" stroke-linecap="round"/><ellipse cx="60" cy="-30" rx="12" ry="6" fill="#8FA3AD" transform="rotate(-30 60 -30)"/><ellipse cx="48" cy="-12" rx="11" ry="5" fill="#9DB0BA" transform="rotate(20 48 -12)"/><ellipse cx="-12" cy="-6" rx="10" ry="7" fill="#6E4634"/><ellipse cx="18" cy="-10" rx="10" ry="7" fill="#6E4634"/>
+          </svg>
+          <div class="grow">
+            <p class="fr" style="font-size: 25px">Nothing stored here yet.</p>
+            <p class="hint">Open your first tool and it shows up here.</p>
+            @if (first(); as f) {
+              <a class="pill dk" [href]="f.url" target="_blank" rel="noopener">Open {{ f.name }}<app-icon name="path" [path]="arrow" [size]="18" /></a>
+            } @else {
+              <button type="button" class="pill" disabled>Cache is coming soon</button>
+            }
+          </div>
+        </div>
+      }
     </section>
 
     <div class="g2">
@@ -24,8 +35,8 @@
         <app-icon name="path" [path]="arrow" />
       </a>
       <a routerLink="/dashboard/security" class="card lift row">
-        <span class="grow"><span class="strong block">Security</span><span class="sm">Check where you’re signed in or change your password</span></span>
-        <span class="tag">Coming soon</span>
+        @if (deviceCount()) { <span class="fr count">{{ deviceCount() }}</span> }
+        <span class="grow"><span class="strong block">{{ deviceCount() === 1 ? 'device signed in' : deviceCount() ? 'devices signed in' : 'Security' }}</span><span class="sm">Check them or change your password</span></span>
         <app-icon name="path" [path]="arrow" />
       </a>
     </div>
@@ -35,8 +46,8 @@
         <h2>Being built</h2>
         <p class="sub">Your account will work in each of these as they arrive.</p>
         <div class="soon">
-          @for (t of tools; track t.name) {
-            <div><div class="row"><span class="fr">{{ t.name }}</span><span class="tag">Coming soon</span></div><p class="sm">{{ t.short }}</p></div>
+          @for (t of soon(); track t.id) {
+            <div><div class="row"><span class="fr">{{ t.name }}</span><span class="tag">Coming soon</span></div><p class="sm">{{ t.description }}</p></div>
           }
         </div>
       </section>
