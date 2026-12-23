@@ -9,8 +9,8 @@ import { Observable, catchError, finalize, firstValueFrom, shareReplay, switchMa
  */
 const API = '/api/auth';
 
-/** `hasPassword` is false for a Google/GitHub-only account. */
-export interface User { id: string; name: string; email: string; hasPassword: boolean; }
+/** `hasPassword` is false for a Google/GitHub-only account. `avatarUrl` is an uploaded or Google/GitHub photo, or null. */
+export interface User { id: string; name: string; email: string; hasPassword: boolean; avatarUrl: string | null; }
 export interface LoginBody { email: string; password: string; keepLoggedIn: boolean; }
 export interface SignupBody { name: string; email: string; password: string; acceptedTerms: boolean; }
 export interface FormErrors { form?: string; fields: Record<string, string>; }
@@ -58,6 +58,19 @@ export class AuthService {
     this.user.set(await firstValueFrom(this.http.patch<User>('/api/account/me', { name })));
   }
 
+  /** JPEG, PNG or WebP up to 2 MB; replaces any earlier photo. */
+  async uploadAvatar(file: Blob): Promise<void> {
+    const form = new FormData();
+    form.append('file', file);
+    this.user.set(await firstValueFrom(this.http.put<User>('/api/account/avatar', form)));
+  }
+
+  /** Clears the photo, an uploaded one or a Google/GitHub one. */
+  async removeAvatar(): Promise<void> {
+    await firstValueFrom(this.http.delete('/api/account/avatar'));
+    this.user.update(u => u && { ...u, avatarUrl: null });
+  }
+
   /**
    * Confirmed by the password, or by the account email when there is no password. The backend clears the cookies;
    * a wrong confirmation is a 400 `invalid_password`.
@@ -93,6 +106,8 @@ const MESSAGES: Record<string, string> = {
   invalid_credentials: 'Wrong email or password.',
   email_taken: 'That email already has an account.',
   invalid_password: 'That password isn’t right.',
+  unsupported_image_type: 'That file isn’t a PNG, JPG or WebP. Try another one.',
+  payload_too_large: 'That photo is over 2 MB. Try a smaller one.',
   last_sign_in_method: 'It’s your only way to sign in. Set a password first.',
   too_many_attempts: 'Too many attempts. Try again in a few minutes.',
 };

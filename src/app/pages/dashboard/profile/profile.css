@@ -6,3 +6,7 @@
 .seg .tab { border-radius: 999px; }
 @media (max-width: 1180px) { .prof { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 860px) { .thm { flex-wrap: nowrap; } }
+.drop { border: 2px dashed var(--edge); border-radius: 6px; padding: 26px 20px; display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; }
+.drop.over { border-color: var(--claytx); background: var(--sunk); }
+.shot { width: 112px; height: 112px; border-radius: 999px; object-fit: cover; display: block; }
+.ph { background: var(--chip); color: var(--muted); display: flex; align-items: center; justify-content: center; }
