@@ -3,8 +3,29 @@
   <p class="lede">Your password and where you’re signed in.</p>
   <div class="stack">
     <section class="card row">
-      <div class="grow"><h2>Password</h2><p class="sm" style="margin-top: 4px">Changing it signs you out on your other devices.</p></div>
-      <button type="button" class="pill lt2" (click)="openPassword()"><app-icon name="path" [path]="lock" [size]="18" />Change password</button>
+      @if (hasPassword()) {
+        <div class="grow"><h2>Password</h2><p class="sm" style="margin-top: 4px">Changing it signs you out on your other devices.</p></div>
+        <button type="button" class="pill lt2" (click)="openPassword()"><app-icon name="path" [path]="lock" [size]="18" />Change password</button>
+      } @else {
+        <div class="grow"><h2>Password</h2><p class="sm" style="margin-top: 4px">You sign in with Google or GitHub. Set a password to log in with your email too.</p></div>
+        <button type="button" class="pill dk" (click)="openPassword()"><app-icon name="path" [path]="lock" [size]="18" />Set a password</button>
+      }
+    </section>
+    <section class="card">
+      <h2 style="margin-bottom: 20px">Linked accounts</h2>
+      @for (i of identities.value(); track i.provider) {
+        <div class="row" style="padding: 14px 0; border-bottom: 1px solid var(--line)">
+          <span style="width: 44px; height: 44px; border-radius: 4px; background: var(--sunk); color: var(--ink); display: inline-flex; align-items: center; justify-content: center"><app-icon [name]="i.provider" /></span>
+          <div style="flex: 1 1 150px; min-width: 0">
+            <div class="strong">{{ providerName(i.provider) }}</div>
+            <div class="sm">@if (i.email ?? i.username; as who) { {{ who }} · }linked {{ i.linkedAt | date: 'd MMM y' }}</div>
+          </div>
+          <button type="button" class="pill lt2" (click)="unlink(i)" [attr.aria-label]="'Unlink ' + providerName(i.provider)">Unlink</button>
+        </div>
+      } @empty {
+        @if (!identities.isLoading()) { <p class="sm">No Google or GitHub account is linked. Sign in with one and it shows up here.</p> }
+      }
+      @if (identities.error()) { <p class="err" role="alert">Couldn’t load your linked accounts. Please try again.</p> }
     </section>
     <section class="card">
       <h2 style="margin-bottom: 20px">Where you’re signed in</h2>
@@ -39,14 +60,16 @@
 
 <dialog #pwDlg closedby="any" aria-labelledby="pw-h">
   <button type="button" class="x" (click)="closePassword()" aria-label="Close"><app-icon name="close" /></button>
-  <h2 id="pw-h">Change your password</h2>
+  <h2 id="pw-h">{{ hasPassword() ? 'Change your password' : 'Set a password' }}</h2>
   <form class="stack" style="gap: 16px" novalidate (submit)="changePassword($event)">
-    <div>
-      <label for="cur" class="lab">Current password</label>
-      <input id="cur" class="inp" type="password" autocomplete="current-password" [value]="cur()" (input)="cur.set($any($event.target).value)"
-        [attr.aria-invalid]="errors().form || errors().fields['currentPassword'] ? true : null">
-      @if (errors().fields['currentPassword']; as m) { <p class="err" role="alert">{{ m }}</p> }
-    </div>
+    @if (hasPassword()) {
+      <div>
+        <label for="cur" class="lab">Current password</label>
+        <input id="cur" class="inp" type="password" autocomplete="current-password" [value]="cur()" (input)="cur.set($any($event.target).value)"
+          [attr.aria-invalid]="errors().form || errors().fields['currentPassword'] ? true : null">
+        @if (errors().fields['currentPassword']; as m) { <p class="err" role="alert">{{ m }}</p> }
+      </div>
+    }
     <div>
       <label for="new" class="lab">New password</label>
       <input id="new" class="inp" type="password" autocomplete="new-password" aria-describedby="new-r" [value]="pw()" (input)="pw.set($any($event.target).value)"
@@ -58,7 +81,7 @@
     </div>
     @if (errors().form; as m) { <p class="err" role="alert">{{ m }}</p> }
     <div class="row">
-      <button type="submit" class="pill dk" [disabled]="!pwOk() || busy()">{{ busy() ? 'Changing…' : 'Change password' }}</button>
+      <button type="submit" class="pill dk" [disabled]="!pwOk() || busy()">{{ busy() ? 'Saving…' : hasPassword() ? 'Change password' : 'Set password' }}</button>
       <button type="button" class="pill lt2" (click)="closePassword()">Cancel</button>
     </div>
   </form>

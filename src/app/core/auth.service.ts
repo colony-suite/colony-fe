@@ -9,7 +9,8 @@ import { Observable, catchError, finalize, firstValueFrom, shareReplay, switchMa
  */
 const API = '/api/auth';
 
-export interface User { id: string; name: string; email: string; }
+/** `hasPassword` is false for a Google/GitHub-only account. */
+export interface User { id: string; name: string; email: string; hasPassword: boolean; }
 export interface LoginBody { email: string; password: string; keepLoggedIn: boolean; }
 export interface SignupBody { name: string; email: string; password: string; acceptedTerms: boolean; }
 export interface FormErrors { form?: string; fields: Record<string, string>; }
@@ -57,9 +58,12 @@ export class AuthService {
     this.user.set(await firstValueFrom(this.http.patch<User>('/api/account/me', { name })));
   }
 
-  /** The backend clears the cookies; a wrong password is a 400 `invalid_password`. */
-  async deleteAccount(password: string): Promise<void> {
-    await firstValueFrom(this.http.delete('/api/account', { body: { password } }));
+  /**
+   * Confirmed by the password, or by the account email when there is no password. The backend clears the cookies;
+   * a wrong confirmation is a 400 `invalid_password`.
+   */
+  async deleteAccount(confirm: { password: string } | { email: string }): Promise<void> {
+    await firstValueFrom(this.http.delete('/api/account', { body: confirm }));
     this.user.set(null);
   }
 
@@ -89,6 +93,7 @@ const MESSAGES: Record<string, string> = {
   invalid_credentials: 'Wrong email or password.',
   email_taken: 'That email already has an account.',
   invalid_password: 'That password isn’t right.',
+  last_sign_in_method: 'It’s your only way to sign in. Set a password first.',
   too_many_attempts: 'Too many attempts. Try again in a few minutes.',
 };
 

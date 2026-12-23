@@ -43,7 +43,7 @@ describe('passwordChecks', () => {
 });
 
 describe('AuthService', () => {
-  const user = { id: '1', name: 'Ada', email: 'ada@example.com' };
+  const user = { id: '1', name: 'Ada', email: 'ada@example.com', hasPassword: true };
   const setup = () => {
     TestBed.configureTestingModule({
       providers: [provideHttpClient(withInterceptors([refreshOn401])), provideHttpClientTesting()],

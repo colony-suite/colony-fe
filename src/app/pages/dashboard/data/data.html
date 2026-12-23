@@ -20,8 +20,8 @@
   <form class="stack" novalidate (submit)="deleteAccount($event)">
     <p style="color: var(--muted)">Your Colony account is removed and every device and tool is signed out. Data inside a tool stays with that tool, so export or delete it there first.</p>
     <div>
-      <label for="delpw" class="lab">Enter your password to confirm</label>
-      <input id="delpw" class="inp" type="password" autocomplete="current-password" [value]="password()" (input)="password.set($any($event.target).value)"
+      <label for="delpw" class="lab">{{ hasPassword() ? 'Enter your password to confirm' : 'Type your email to confirm' }}</label>
+      <input id="delpw" class="inp" [type]="hasPassword() ? 'password' : 'email'" [attr.autocomplete]="hasPassword() ? 'current-password' : 'off'" [value]="password()" (input)="password.set($any($event.target).value)"
         [attr.aria-invalid]="error() ? true : null">
       @if (error(); as m) { <p class="err" role="alert">{{ m }}</p> }
     </div>
