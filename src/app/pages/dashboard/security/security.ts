@@ -1,6 +1,7 @@
 import { Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { HttpClient, HttpErrorResponse, httpResource } from '@angular/common/http';
+import { ActivatedRoute, Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { AuthService, FormErrors, errorMessage } from '../../../core/auth.service';
 import { PASSWORD_RULES, passwordChecks } from '../../../core/password-rules';
@@ -13,11 +14,22 @@ interface Identity { provider: string; linkedAt: string; email: string | null; u
 
 const PROVIDERS: Record<string, string> = { google: 'Google', github: 'GitHub' };
 
+/** Codes the backend puts in `/dashboard/security?link_error=`; anything else gets the generic one. */
+const LINK_ERRORS: Record<string, string> = {
+  not_signed_in: 'Your session ran out. Sign in again, then link the account.',
+  identity_in_use: 'That account is already linked to another Colony account.',
+  already_linked: 'You already have an account of that kind linked. Unlink it first.',
+  access_denied: 'Linking was cancelled.',
+  oauth_failed: "We couldn't link that account. Please try again.",
+};
+
 @Component({
   selector: 'app-security',
   imports: [Icon, DatePipe],
   templateUrl: './security.html',
   styleUrl: '../dashboard-ui.css',
+  // Back from the provider can restore this page from the bfcache with the Link buttons still busy.
+  host: { '(window:pageshow)': 'linking.set(false)' },
 })
 export class Security {
   private readonly http = inject(HttpClient);
@@ -35,6 +47,9 @@ export class Security {
 
   protected readonly identities = httpResource<Identity[]>(() => '/api/account/identities', { defaultValue: [] });
   protected readonly providerName = (p: string) => PROVIDERS[p] ?? p;
+  protected readonly providers = Object.keys(PROVIDERS);
+  protected readonly linked = computed(() => Object.fromEntries(this.identities.value().map(i => [i.provider, i])) as Record<string, Identity | undefined>);
+  protected readonly linking = signal(false);
 
   private readonly dlg = viewChild.required<ElementRef<HTMLDialogElement>>('pwDlg');
   protected readonly rules = PASSWORD_RULES;
@@ -44,6 +59,30 @@ export class Security {
   protected readonly pwOk = computed(() => (!this.hasPassword() || !!this.cur()) && this.checks().every(Boolean));
   protected readonly busy = signal(false);
   protected readonly errors = signal<FormErrors>({ fields: {} });
+
+  constructor() {
+    // back from a link round trip: say how it went, then drop the params
+    const q = inject(ActivatedRoute).snapshot.queryParamMap;
+    const ok = q.get('linked'), code = q.get('link_error');
+    if (ok || code) {
+      this.toast.say(ok ? `${this.providerName(ok)} linked.` : LINK_ERRORS[code!] ?? LINK_ERRORS['oauth_failed']);
+      void inject(Router).navigate([], { queryParams: { linked: null, link_error: null }, queryParamsHandling: 'merge', replaceUrl: true });
+    }
+  }
+
+  /** A full page navigation through the provider; the backend sends the browser back here with `linked` or `link_error`. */
+  protected async link(provider: string): Promise<void> {
+    if (this.linking()) return;
+    this.linking.set(true);
+    try {
+      // the backend reads the access cookie before leaving for the provider: a call here refreshes it if it expired
+      await firstValueFrom(this.http.get('/api/account/me'));
+    } catch (e) {
+      this.linking.set(false);
+      return this.toast.say(errorMessage(e).form ?? 'Something went wrong.');
+    }
+    location.assign(`/oauth2/authorization/${provider}?link=1`);
+  }
 
   protected async signOut(s: Session): Promise<void> {
     try {

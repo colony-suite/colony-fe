@@ -13,19 +13,29 @@
     </section>
     <section class="card">
       <h2 style="margin-bottom: 20px">Linked accounts</h2>
-      @for (i of identities.value(); track i.provider) {
-        <div class="row" style="padding: 14px 0; border-bottom: 1px solid var(--line)">
-          <span style="width: 44px; height: 44px; border-radius: 4px; background: var(--sunk); color: var(--ink); display: inline-flex; align-items: center; justify-content: center"><app-icon [name]="i.provider" /></span>
-          <div style="flex: 1 1 150px; min-width: 0">
-            <div class="strong">{{ providerName(i.provider) }}</div>
-            <div class="sm">@if (i.email ?? i.username; as who) { {{ who }} · }linked {{ i.linkedAt | date: 'd MMM y' }}</div>
+      @if (identities.error()) {
+        <p class="err" role="alert">Couldn’t load your linked accounts. Please try again.</p>
+      } @else if (identities.status() !== 'loading') {
+        @for (p of providers; track p) {
+          @let i = linked()[p];
+          <div class="row" style="padding: 14px 0; border-bottom: 1px solid var(--line)">
+            <span style="width: 44px; height: 44px; border-radius: 4px; background: var(--sunk); color: var(--ink); display: inline-flex; align-items: center; justify-content: center"><app-icon [name]="p" /></span>
+            <div style="flex: 1 1 150px; min-width: 0">
+              <div class="strong">{{ providerName(p) }}</div>
+              @if (i) {
+                <div class="sm">@if (i.email ?? i.username; as who) { {{ who }} · }linked {{ i.linkedAt | date: 'd MMM y' }}</div>
+              } @else {
+                <div class="sm">Not linked</div>
+              }
+            </div>
+            @if (i) {
+              <button type="button" class="pill lt2" (click)="unlink(i)" [attr.aria-label]="'Unlink ' + providerName(p)">Unlink</button>
+            } @else {
+              <button type="button" class="pill dk" (click)="link(p)" [disabled]="linking()" [attr.aria-label]="'Link ' + providerName(p)">Link</button>
+            }
           </div>
-          <button type="button" class="pill lt2" (click)="unlink(i)" [attr.aria-label]="'Unlink ' + providerName(i.provider)">Unlink</button>
-        </div>
-      } @empty {
-        @if (!identities.isLoading()) { <p class="sm">No Google or GitHub account is linked. Sign in with one and it shows up here.</p> }
+        }
       }
-      @if (identities.error()) { <p class="err" role="alert">Couldn’t load your linked accounts. Please try again.</p> }
     </section>
     <section class="card">
       <h2 style="margin-bottom: 20px">Where you’re signed in</h2>

@@ -4,9 +4,8 @@
   <div class="prof">
     <form class="card stack" novalidate (submit)="save($event)">
       <div class="row">
-        <span class="av big" aria-hidden="true">{{ auth.initial() }}</span>
-        <button type="button" class="pill" disabled><app-icon name="path" [path]="camera" [size]="18" />Edit profile photo</button>
-        <span class="tag">Coming soon</span>
+        <span class="av big" aria-hidden="true">@if (auth.user()?.avatarUrl; as src) { <img [src]="src" alt=""> } @else { {{ auth.initial() }} }</span>
+        <button type="button" class="pill lt2" (click)="openPhoto()"><app-icon name="path" [path]="camera" [size]="18" />Edit profile photo</button>
       </div>
       <div class="two">
         <div>
@@ -35,3 +34,30 @@
     </section>
   </div>
 </div>
+
+<dialog #photoDlg closedby="any" aria-labelledby="photo-h" (close)="over.set(false)">
+  <button type="button" class="x" (click)="closePhoto()" aria-label="Close"><app-icon name="close" /></button>
+  <h2 id="photo-h">Edit profile photo</h2>
+  <form class="stack" novalidate (submit)="savePhoto($event)">
+    <div class="drop" [class.over]="over()" (dragover)="$event.preventDefault(); over.set(true)" (dragleave)="over.set(false)" (drop)="drop($event)">
+      @if (shot(); as src) {
+        <img [src]="src" alt="Preview of your new photo" class="shot">
+      } @else {
+        <span class="shot ph" aria-hidden="true"><app-icon name="path" [path]="camera" [size]="34" /></span>
+      }
+      <div>
+        <div class="strong">{{ over() ? 'Drop it here' : shot() ? 'Looks good? Save it, or drop another.' : 'Drag and drop a photo here' }}</div>
+        <div class="sm">PNG, JPG or WebP, up to 2 MB.</div>
+      </div>
+      <button type="button" class="pill lt2" (click)="fileInput.click()">{{ shot() ? 'Choose another file' : 'Choose a file' }}</button>
+      <input #fileInput type="file" accept="image/png,image/jpeg,image/webp" aria-label="Photo file" tabindex="-1" hidden
+        (change)="take($any($event.target).files[0]); $any($event.target).value = ''">
+    </div>
+    @if (shotErr(); as m) { <p class="err" role="alert">{{ m }}</p> }
+    <div class="row">
+      <button type="submit" class="pill dk" [disabled]="!shot() || photoBusy()">{{ photoBusy() ? 'Saving…' : 'Save photo' }}</button>
+      <button type="button" class="pill lt2" (click)="closePhoto()">Cancel</button>
+      @if (user()?.avatarUrl) { <button type="button" class="pill bad" [disabled]="photoBusy()" (click)="removePhoto()">Remove photo</button> }
+    </div>
+  </form>
+</dialog>

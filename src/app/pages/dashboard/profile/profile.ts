@@ -1,4 +1,4 @@
-import { Component, inject, linkedSignal, signal } from '@angular/core';
+import { Component, ElementRef, inject, linkedSignal, signal, viewChild } from '@angular/core';
 import { AuthService, FormErrors, errorMessage } from '../../../core/auth.service';
 import { Theme, ThemeService } from '../../../core/theme.service';
 import { Toast } from '../../../core/toast';
@@ -36,6 +36,61 @@ export class Profile {
       this.errors.set(errorMessage(err));
     } finally {
       this.busy.set(false);
+    }
+  }
+
+  private readonly photoDlg = viewChild.required<ElementRef<HTMLDialogElement>>('photoDlg');
+  /** The picked file and its preview (an object URL), before it is saved. */
+  private file: File | null = null;
+  protected readonly shot = signal<string | null>(null);
+  protected readonly shotErr = signal('');
+  protected readonly over = signal(false);
+  protected readonly photoBusy = signal(false);
+
+  protected openPhoto(): void {
+    this.take(null);
+    this.photoDlg().nativeElement.showModal();
+  }
+
+  protected closePhoto(): void { this.photoDlg().nativeElement.close(); }
+
+  /** Same limits as the backend; it checks the bytes again. */
+  protected take(f: File | null | undefined): void {
+    this.shotErr.set('');
+    if (f && !['image/png', 'image/jpeg', 'image/webp'].includes(f.type)) return this.shotErr.set('That file isn’t a PNG, JPG or WebP. Try another one.');
+    if (f && f.size > 2 * 1024 * 1024) return this.shotErr.set('That photo is over 2 MB. Try a smaller one.');
+    const old = this.shot();
+    if (old) URL.revokeObjectURL(old);
+    this.file = f ?? null;
+    this.shot.set(f ? URL.createObjectURL(f) : null);
+  }
+
+  protected drop(e: DragEvent): void {
+    e.preventDefault();
+    this.over.set(false);
+    this.take(e.dataTransfer?.files[0]);
+  }
+
+  protected async savePhoto(e: Event): Promise<void> {
+    e.preventDefault();
+    if (!this.file || this.photoBusy()) return;
+    await this.photo(() => this.auth.uploadAvatar(this.file!), 'Photo updated.');
+  }
+
+  protected removePhoto(): Promise<void> { return this.photo(() => this.auth.removeAvatar(), 'Photo removed.'); }
+
+  private async photo(call: () => Promise<void>, done: string): Promise<void> {
+    this.photoBusy.set(true);
+    this.shotErr.set('');
+    try {
+      await call();
+      this.closePhoto();
+      this.take(null);
+      this.toast.say(done);
+    } catch (err) {
+      this.shotErr.set(errorMessage(err).form ?? 'Something went wrong. Please try again.');
+    } finally {
+      this.photoBusy.set(false);
     }
   }
 
