@@ -1,9 +1,5 @@
-import { Component, ElementRef, Injector, afterNextRender, inject, linkedSignal, signal, viewChild } from '@angular/core';
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { ActivatedRoute, Router } from '@angular/router';
-import { firstValueFrom } from 'rxjs';
+import { Component, ElementRef, inject, linkedSignal, signal, viewChild } from '@angular/core';
 import { AuthService, FormErrors, errorMessage } from '../../../core/auth.service';
-import { socialUrl } from '../../auth/auth';
 import { Theme, ThemeService } from '../../../core/theme.service';
 import { Toast } from '../../../core/toast';
 import { Icon } from '../../../components/icon/icon';
@@ -13,8 +9,6 @@ import { Icon } from '../../../components/icon/icon';
   imports: [Icon],
   templateUrl: './profile.html',
   styleUrls: ['../dashboard-ui.css', './profile.css'],
-  // Back from the provider can restore this page from the bfcache with the buttons still busy.
-  host: { '(window:pageshow)': 'mailBusy.set(false)' },
 })
 export class Profile {
   protected readonly auth = inject(AuthService);
@@ -98,66 +92,6 @@ export class Profile {
     } finally {
       this.photoBusy.set(false);
     }
-  }
-
-  private readonly http = inject(HttpClient);
-  private readonly emailDlg = viewChild.required<ElementRef<HTMLDialogElement>>('emailDlg');
-  protected readonly newEmail = signal('');
-  protected readonly pw = signal('');
-  protected readonly mailBusy = signal(false);
-  protected readonly mailErr = signal<FormErrors>({ fields: {} });
-  /** Set on `reauth_required`: the linked providers to sign in with again. */
-  protected readonly reauth = signal<('google' | 'github')[] | null>(null);
-  protected readonly providerName = (p: string) => ({ google: 'Google', github: 'GitHub' })[p] ?? p;
-
-  constructor() {
-    // back from signing in again: reopen the dialog, then drop the param
-    if (inject(ActivatedRoute).snapshot.queryParamMap.get('change_email')) {
-      afterNextRender(() => this.openEmail(), { injector: inject(Injector) });
-      void inject(Router).navigate([], { queryParams: { change_email: null }, queryParamsHandling: 'merge', replaceUrl: true });
-    }
-  }
-
-  protected openEmail(): void {
-    this.newEmail.set('');
-    this.pw.set('');
-    this.mailErr.set({ fields: {} });
-    this.reauth.set(null);
-    this.emailDlg().nativeElement.showModal();
-  }
-
-  protected closeEmail(): void { this.emailDlg().nativeElement.close(); }
-
-  protected async changeEmail(e: Event): Promise<void> {
-    e.preventDefault();
-    const email = this.newEmail().trim();
-    if (!email || this.mailBusy()) return;
-    this.mailBusy.set(true);
-    this.mailErr.set({ fields: {} });
-    try {
-      await this.auth.changeEmail(email, this.user()?.hasPassword ? this.pw() : undefined);
-      this.closeEmail();
-      this.toast.say(`Check ${email} for a link to confirm it.`);
-    } catch (err) {
-      if (err instanceof HttpErrorResponse && err.error?.error === 'reauth_required') {
-        try {
-          const ids = await firstValueFrom(this.http.get<{ provider: 'google' | 'github' }[]>('/api/account/identities'));
-          this.reauth.set(ids.map(i => i.provider));
-        } catch (e2) {
-          this.mailErr.set(errorMessage(e2));
-        }
-      } else {
-        this.mailErr.set(errorMessage(err));
-      }
-    } finally {
-      this.mailBusy.set(false);
-    }
-  }
-
-  /** A full page navigation; a fresh sign-in comes back here with the dialog open. */
-  protected signInAgain(p: 'google' | 'github'): void {
-    this.mailBusy.set(true);
-    location.assign(socialUrl(p, `${location.origin}/dashboard/profile?change_email=1`));
   }
 
   protected setTheme(t: Theme): void { if (this.theme.theme() !== t) this.theme.toggle(); }
