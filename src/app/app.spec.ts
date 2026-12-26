@@ -43,7 +43,7 @@ describe('passwordChecks', () => {
 });
 
 describe('AuthService', () => {
-  const user = { id: '1', name: 'Ada', email: 'ada@example.com' };
+  const user = { id: '1', name: 'Ada', email: 'ada@example.com', hasPassword: true };
   const setup = () => {
     TestBed.configureTestingModule({
       providers: [provideHttpClient(withInterceptors([refreshOn401])), provideHttpClientTesting()],
@@ -64,9 +64,9 @@ describe('AuthService', () => {
   it('refreshes once on a 401 and retries', async () => {
     const { auth, http } = setup();
     const done = auth.load();
-    http.expectOne('/api/auth/me').flush({ error: 'unauthorized' }, { status: 401, statusText: 'Unauthorized' });
+    http.expectOne('/api/account/me').flush({ error: 'unauthorized' }, { status: 401, statusText: 'Unauthorized' });
     http.expectOne('/api/auth/refresh').flush(null, { status: 204, statusText: 'No Content' });
-    http.expectOne('/api/auth/me').flush(user);
+    http.expectOne('/api/account/me').flush(user);
     await done;
     expect(auth.user()).toEqual(user);
     http.verify();
@@ -75,7 +75,7 @@ describe('AuthService', () => {
   it('stays logged out when refresh fails', async () => {
     const { auth, http } = setup();
     const done = auth.load();
-    http.expectOne('/api/auth/me').flush({ error: 'unauthorized' }, { status: 401, statusText: 'Unauthorized' });
+    http.expectOne('/api/account/me').flush({ error: 'unauthorized' }, { status: 401, statusText: 'Unauthorized' });
     http.expectOne('/api/auth/refresh').flush({ error: 'unauthorized' }, { status: 401, statusText: 'Unauthorized' });
     await done;
     expect(auth.user()).toBeNull();
@@ -121,7 +121,7 @@ describe('authGuard', () => {
     expect(auth.load()).toBe(auth.load()); // the session is restored once
     const result = TestBed.runInInjectionContext(() =>
       authGuard({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot)) as Promise<boolean | UrlTree>;
-    http.expectOne('/api/auth/me').flush(me.body, { status: me.status, statusText: '' });
+    http.expectOne('/api/account/me').flush(me.body, { status: me.status, statusText: '' });
     if (me.status === 401) http.expectOne('/api/auth/refresh').flush(null, { status: 401, statusText: '' });
     return { value: await result, router: TestBed.inject(Router) };
   };

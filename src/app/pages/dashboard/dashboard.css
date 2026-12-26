@@ -21,6 +21,7 @@
 .acct { position: relative; }
 .menu { position: absolute; right: 0; top: 54px; width: 250px; background: var(--card); border-radius: 6px; padding: 10px; box-shadow: 0 24px 60px rgba(20, 28, 34, .28); z-index: 30; }
 .who { padding: 8px 12px 12px; overflow-wrap: anywhere; }
+.toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); z-index: 70; background: var(--ink); color: var(--bg); font-size: 15px; font-weight: 500; padding: 13px 22px; border-radius: 6px; max-width: calc(100% - 32px); }
 
 @media (min-width: 861px) and (max-width: 1180px) { .side { width: 210px; } }
 @media (max-width: 860px) {
@@ -32,5 +33,6 @@
   .logo, .sfoot { display: none; }
   .mlogo { display: flex; }
   .snav { flex-direction: row; }
+  .toast { bottom: 92px; }
   .snav .tab { flex: 1; flex-direction: column; gap: 3px; font-size: 12px; padding: 6px 0; justify-content: center; min-height: 54px; }
 }

@@ -2,7 +2,7 @@
   <h1>Profile</h1>
   <p class="lede">Used in every Colony tool you sign in to.</p>
   <div class="prof">
-    <section class="card stack">
+    <form class="card stack" novalidate (submit)="save($event)">
       <div class="row">
         <span class="av big" aria-hidden="true">{{ auth.initial() }}</span>
         <button type="button" class="pill" disabled><app-icon name="path" [path]="camera" [size]="18" />Edit profile photo</button>
@@ -11,8 +11,9 @@
       <div class="two">
         <div>
           <label for="name" class="lab">Name</label>
-          <input id="name" class="inp" readonly [value]="user()?.name ?? ''" aria-describedby="name-h">
-          <p id="name-h" class="sm help">Changing your name is coming soon.</p>
+          <input id="name" class="inp" autocomplete="name" [value]="draft()" (input)="draft.set($any($event.target).value)"
+            [attr.aria-invalid]="errors().fields['name'] ? true : null" [attr.aria-describedby]="errors().fields['name'] ? 'name-err' : null">
+          @if (errors().fields['name']; as m) { <p id="name-err" class="err" role="alert">{{ m }}</p> }
         </div>
         <div>
           <label for="email" class="lab">Email</label>
@@ -20,8 +21,9 @@
           <p id="email-h" class="sm help">Changing your email is coming soon.</p>
         </div>
       </div>
-      <div><button type="button" class="pill" disabled>Save changes</button></div>
-    </section>
+      @if (errors().form; as m) { <p class="err" role="alert">{{ m }}</p> }
+      <div><button type="submit" class="pill dk" [disabled]="unchanged() || busy()">{{ busy() ? 'Saving…' : 'Save changes' }}</button></div>
+    </form>
     <section class="card">
       <div class="row thm">
         <div class="grow"><div class="strong">Theme</div><div class="sm">Saved on this device.</div></div>
