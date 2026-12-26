@@ -33,12 +33,6 @@ export class AuthService {
     return this.loading ??= firstValueFrom(this.http.get<User>('/api/account/me')).then(u => this.user.set(u), () => this.user.set(null));
   }
 
-  /** Fetches the user again, past the cached startup restore. */
-  reload(): Promise<void> {
-    this.loading = undefined;
-    return this.load();
-  }
-
   async login(body: LoginBody): Promise<void> {
     this.user.set(await firstValueFrom(this.http.post<User>(`${API}/login`, body)));
   }
@@ -62,16 +56,6 @@ export class AuthService {
 
   async updateName(name: string): Promise<void> {
     this.user.set(await firstValueFrom(this.http.patch<User>('/api/account/me', { name })));
-  }
-
-  /** Mails a link to the new address; the email changes only when it is opened. A Google/GitHub-only user sends no password. */
-  async changeEmail(newEmail: string, password?: string): Promise<void> {
-    await firstValueFrom(this.http.post('/api/account/email', password === undefined ? { newEmail } : { newEmail, password }));
-  }
-
-  /** Works signed out. Every other session is signed out, and this one too unless its access cookie was sent. */
-  async confirmEmail(token: string): Promise<void> {
-    await firstValueFrom(this.http.post('/api/account/email/confirm', { token }));
   }
 
   /** JPEG, PNG or WebP up to 2 MB; replaces any earlier photo. */
@@ -102,7 +86,7 @@ export class AuthService {
 }
 
 /** These answer 401 on purpose (wrong password, dead refresh token): never refresh-and-retry them. */
-const NO_RETRY = [...['login', 'signup', 'refresh', 'logout', 'forgot-password', 'reset-password'].map(p => `${API}/${p}`), '/api/account/email/confirm'];
+const NO_RETRY = ['login', 'signup', 'refresh', 'logout', 'forgot-password', 'reset-password'].map(p => `${API}/${p}`);
 /** One refresh in flight, shared by every request that hit a 401 at the same time. */
 let refreshing: Observable<unknown> | null = null;
 
@@ -126,9 +110,6 @@ const MESSAGES: Record<string, string> = {
   payload_too_large: 'That photo is over 2 MB. Try a smaller one.',
   last_sign_in_method: 'It’s your only way to sign in. Set a password first.',
   too_many_attempts: 'Too many attempts. Try again in a few minutes.',
-  same_email: 'That’s already your email.',
-  invalid_token: 'This link has expired or was already used. Ask for a new one from your profile.',
-  reauth_required: 'For your security, sign in again first.',
 };
 
 /** Turns the backend's `{error, fields}` body into what the form shows. */

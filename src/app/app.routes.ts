@@ -17,7 +17,6 @@ export const routes: Routes = [
   { path: 'signup', title: 'Sign up · Colony', data: { mode: 'signup' }, loadComponent: () => import('./pages/auth/auth').then(m => m.Auth) },
   { path: 'forgot-password', title: 'Forgot password · Colony', data: { mode: 'forgot' }, loadComponent: () => import('./pages/reset/reset').then(m => m.Reset) },
   { path: 'reset-password', title: 'New password · Colony', data: { mode: 'reset' }, loadComponent: () => import('./pages/reset/reset').then(m => m.Reset) },
-  { path: 'confirm-email', title: 'Confirm email · Colony', data: { mode: 'confirm' }, loadComponent: () => import('./pages/reset/reset').then(m => m.Reset) },
   {
     path: 'dashboard', canActivate: [authGuard],
     loadComponent: () => import('./pages/dashboard/dashboard').then(m => m.Dashboard),

@@ -8,13 +8,10 @@ import { Icon } from '../../components/icon/icon';
 import { LogoMark } from '../../components/logo-mark/logo-mark';
 import { PondScene } from '../../components/pond-scene/pond-scene';
 
-type Step = 'request' | 'sent' | 'reset' | 'done' | 'expired' | 'confirming' | 'changed' | 'taken';
+type Step = 'request' | 'sent' | 'reset' | 'done' | 'expired';
 const EMAIL = /^[^@\s]+@[^@\s]+$/;
 
-/**
- * Forgot password (`/forgot-password`), its emailed link (`/reset-password?token=`) and the change-email link
- * (`/confirm-email?token=`), Open water design.
- */
+/** Forgot password (`/forgot-password`) and the emailed link (`/reset-password?token=`), Open water design. */
 @Component({
   selector: 'app-reset',
   imports: [RouterLink, Icon, LogoMark, PondScene],
@@ -23,14 +20,13 @@ const EMAIL = /^[^@\s]+@[^@\s]+$/;
 })
 export class Reset {
   protected readonly theme = inject(ThemeService);
-  protected readonly auth = inject(AuthService);
+  private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly host = inject(ElementRef<HTMLElement>);
   private readonly injector = inject(Injector);
   /** Kept only here: never logged, never stored, gone from the address bar. */
   private readonly token: string | null;
 
-  protected readonly confirm: boolean;
   protected readonly step = signal<Step>('request');
   protected readonly busy = signal(false);
   protected readonly formErr = signal<string | null>(null);
@@ -51,27 +47,11 @@ export class Reset {
 
   constructor() {
     const route = inject(ActivatedRoute);
-    const mode = route.snapshot.data['mode'];
-    this.confirm = mode === 'confirm';
-    const hasToken = mode === 'reset' || this.confirm;
-    this.token = hasToken ? route.snapshot.queryParamMap.get('token') : null;
-    if (!hasToken) return;
-    this.step.set(!this.token ? 'expired' : this.confirm ? 'confirming' : 'reset');
-    if (!this.token) return;
-    void this.router.navigate([], { relativeTo: route, queryParams: {}, replaceUrl: true });
-    if (this.confirm) void this.confirmEmail();
-  }
-
-  /** Runs on load: the link itself is the user's go-ahead. */
-  protected async confirmEmail(): Promise<void> {
-    if (this.busy()) return;
-    await this.run(async () => {
-      // restores (and if needed refreshes) the session first, so the backend keeps this one signed in
-      await this.auth.load();
-      await this.auth.confirmEmail(this.token ?? '');
-      await this.auth.reload();
-      this.go('changed');
-    });
+    const isReset = route.snapshot.data['mode'] === 'reset';
+    this.token = isReset ? route.snapshot.queryParamMap.get('token') : null;
+    if (!isReset) return;
+    this.step.set(this.token ? 'reset' : 'expired');
+    if (this.token) void this.router.navigate([], { relativeTo: route, queryParams: {}, replaceUrl: true });
   }
 
   protected onEmail(v: string): void { this.email.set(v); this.emailBad.set(false); this.limited.set(false); }
@@ -99,8 +79,7 @@ export class Reset {
 
   /** "Use a different email" stays here; "Get a new link" leaves the reset route. */
   protected toRequest(): void {
-    if (this.confirm) void this.router.navigateByUrl('/dashboard/profile');
-    else if (this.step() === 'expired') void this.router.navigateByUrl('/forgot-password');
+    if (this.step() === 'expired') void this.router.navigateByUrl('/forgot-password');
     else this.go('request');
   }
 
@@ -112,8 +91,7 @@ export class Reset {
     } catch (err) {
       const code = err instanceof HttpErrorResponse ? (err.error as { error?: string } | null)?.error : undefined;
       if (code === 'too_many_attempts') { this.limited.set(true); return; }
-      if (code === 'invalid_reset_token' || code === 'invalid_token') { this.go('expired'); return; }
-      if (code === 'email_taken' && this.confirm) { this.go('taken'); return; }
+      if (code === 'invalid_reset_token') { this.go('expired'); return; }
       const m = errorMessage(err);
       if (m.fields['email']) this.emailBad.set(true);
       else if (m.fields['newPassword']) this.pwFieldErr.set(m.fields['newPassword']);
