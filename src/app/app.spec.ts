@@ -102,6 +102,27 @@ describe('AuthService', () => {
     expect(auth.user()).toBeNull();
   });
 
+  it('asks for an email change, with the password only when there is one', async () => {
+    const { auth, http } = setup();
+    for (const [pw, body] of [['pw', { newEmail: 'new@example.com', password: 'pw' }], [undefined, { newEmail: 'new@example.com' }]] as const) {
+      const done = auth.changeEmail('new@example.com', pw);
+      const req = http.expectOne('/api/account/email');
+      expect(req.request.body).toEqual(body);
+      req.flush(null, { status: 202, statusText: 'Accepted' });
+      await done;
+    }
+  });
+
+  it('confirms the email without refreshing on a 401', async () => {
+    const { auth, http } = setup();
+    const done = auth.confirmEmail('tok');
+    const req = http.expectOne('/api/account/email/confirm');
+    expect(req.request.body).toEqual({ token: 'tok' });
+    req.flush({ error: 'unauthorized' }, { status: 401, statusText: 'Unauthorized' });
+    await expect(done).rejects.toBeInstanceOf(HttpErrorResponse);
+    http.verify();
+  });
+
   it('does not refresh on a wrong password', async () => {
     const { auth, http } = setup();
     const done = auth.login({ email: user.email, password: 'x', keepLoggedIn: false });
@@ -142,6 +163,8 @@ describe('errorMessage', () => {
     expect(errorMessage(res(400, { error: 'validation_failed', fields: { email: 'bad' } }))).toEqual({ fields: { email: 'bad' } });
     expect(errorMessage(res(401, { error: 'invalid_credentials' })).form).toBe('Wrong email or password.');
     expect(errorMessage(res(0, null)).form).toContain("Can't reach Colony");
+    expect(errorMessage(res(400, { error: 'same_email' })).form).toBe('That’s already your email.');
+    expect(errorMessage(res(400, { error: 'invalid_token' })).form).toContain('expired or was already used');
   });
 });
 
@@ -221,6 +244,70 @@ describe('Reset page', () => {
     TestBed.resetTestingModule();
     const none = await open('/reset-password');
     expect(none.text()).toContain('That link has run out.');
+  });
+});
+
+describe('Confirm email page', () => {
+  const user = { id: '1', name: 'Ada', email: 'new@example.com', hasPassword: true, avatarUrl: null };
+  const open = async (url: string) => {
+    TestBed.configureTestingModule({
+      providers: [provideRouter(routes), provideHttpClient(withInterceptors([refreshOn401])), provideHttpClientTesting()],
+    });
+    const harness = await RouterTestingHarness.create(url);
+    const http = TestBed.inject(HttpTestingController);
+    const text = () => (harness.routeNativeElement as HTMLElement).textContent ?? '';
+    const settle = async () => { for (let i = 0; i < 5; i++) await new Promise(r => setTimeout(r)); harness.detectChanges(); };
+    return { harness, http, text, settle, router: TestBed.inject(Router) };
+  };
+  const unauthorized = { status: 401, statusText: 'Unauthorized' };
+
+  it('takes the token out of the address bar, confirms it and shows the new email', async () => {
+    const { http, text, settle, router } = await open('/confirm-email?token=secret');
+    await settle();
+    expect(router.url).toBe('/confirm-email');
+    http.expectOne('/api/account/me').flush({ ...user, email: 'old@example.com' });
+    await settle();
+    const req = http.expectOne('/api/account/email/confirm');
+    expect(req.request.body).toEqual({ token: 'secret' });
+    req.flush(null, { status: 204, statusText: '' });
+    await settle();
+    http.expectOne('/api/account/me').flush(user);
+    await settle();
+    expect(text()).toContain('Your email is now new@example.com');
+    http.verify();
+  });
+
+  it('asks a signed-out visitor to log in with the new address', async () => {
+    const { http, text, settle } = await open('/confirm-email?token=secret');
+    await settle();
+    http.expectOne('/api/account/me').flush({ error: 'unauthorized' }, unauthorized);
+    http.expectOne('/api/auth/refresh').flush({ error: 'unauthorized' }, unauthorized);
+    await settle();
+    http.expectOne('/api/account/email/confirm').flush(null, { status: 204, statusText: '' });
+    await settle();
+    http.expectOne('/api/account/me').flush({ error: 'unauthorized' }, unauthorized);
+    http.expectOne('/api/auth/refresh').flush({ error: 'unauthorized' }, unauthorized);
+    await settle();
+    expect(text()).toContain('Log in with your new address');
+  });
+
+  for (const [status, error, shown] of [[400, 'invalid_token', 'That link has run out.'], [409, 'email_taken', 'That email is taken.']] as const) {
+    it(`shows "${shown}" on ${error}`, async () => {
+      const { http, text, settle } = await open('/confirm-email?token=old');
+      await settle();
+      http.expectOne('/api/account/me').flush(user);
+      await settle();
+      http.expectOne('/api/account/email/confirm').flush({ error }, { status, statusText: '' });
+      await settle();
+      expect(text()).toContain(shown);
+    });
+  }
+
+  it('shows the expired step without a token', async () => {
+    const { http, text } = await open('/confirm-email');
+    expect(text()).toContain('That link has run out.');
+    expect(text()).toContain('Change-email links');
+    http.verify();
   });
 });
 

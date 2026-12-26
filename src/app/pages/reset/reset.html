@@ -97,8 +97,43 @@
           @case ('expired') {
             <div class="step">
               <h1 tabindex="-1">That link <em>has run out.</em></h1>
-              <p class="plain lead">Reset links work once, and only for a short time. We can send you a fresh one.</p>
-              <button type="button" class="pill main cta" (click)="toRequest()">Get a new link</button>
+              @if (confirm) {
+                <p class="plain lead">Change-email links work once, for 24 hours. Ask for a new one from your profile.</p>
+                <button type="button" class="pill main cta" (click)="toRequest()">Go to your profile</button>
+              } @else {
+                <p class="plain lead">Reset links work once, and only for a short time. We can send you a fresh one.</p>
+                <button type="button" class="pill main cta" (click)="toRequest()">Get a new link</button>
+              }
+            </div>
+          }
+          @case ('confirming') {
+            <div class="step">
+              <h1 tabindex="-1">Confirming your <em>new email.</em></h1>
+              @if (formErr(); as m) {
+                <p class="err" role="alert">{{ m }}</p>
+                <button type="button" class="pill main cta" [disabled]="busy()" (click)="confirmEmail()">Try again</button>
+              } @else {
+                <p class="plain lead">Just a moment.</p>
+              }
+            </div>
+          }
+          @case ('changed') {
+            <div class="step">
+              <h1 tabindex="-1">Email <em>changed.</em></h1>
+              @if (auth.user(); as u) {
+                <p class="plain lead">Your email is now <strong>{{ u.email }}</strong>. Your other devices are signed out.</p>
+                <a routerLink="/dashboard" class="pill main cta">Go to your dashboard</a>
+              } @else {
+                <p class="plain lead">Log in with your new address. Every device was signed out.</p>
+                <a routerLink="/login" class="pill main cta">Log in</a>
+              }
+            </div>
+          }
+          @case ('taken') {
+            <div class="step">
+              <h1 tabindex="-1">That email <em>is taken.</em></h1>
+              <p class="plain lead">That email now belongs to another account, so yours wasn’t changed.</p>
+              <a routerLink="/dashboard/profile" class="pill main cta">Go to your profile</a>
             </div>
           }
         }

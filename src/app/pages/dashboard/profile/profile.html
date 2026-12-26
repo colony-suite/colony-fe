@@ -17,7 +17,8 @@
         <div>
           <label for="email" class="lab">Email</label>
           <input id="email" class="inp" type="email" readonly [value]="user()?.email ?? ''" aria-describedby="email-h">
-          <p id="email-h" class="sm help">Changing your email is coming soon.</p>
+          <p id="email-h" class="sm help">A new email is confirmed by a link we send to it.</p>
+          <button type="button" class="pill lt2" style="margin-top: 10px" (click)="openEmail()">Change email</button>
         </div>
       </div>
       @if (errors().form; as m) { <p class="err" role="alert">{{ m }}</p> }
@@ -60,4 +61,45 @@
       @if (user()?.avatarUrl) { <button type="button" class="pill bad" [disabled]="photoBusy()" (click)="removePhoto()">Remove photo</button> }
     </div>
   </form>
+</dialog>
+
+<dialog #emailDlg closedby="any" aria-labelledby="email-dh">
+  <button type="button" class="x" (click)="closeEmail()" aria-label="Close"><app-icon name="close" /></button>
+  <h2 id="email-dh">Change your email</h2>
+  @if (reauth(); as ps) {
+    <div class="stack">
+      @if (ps.length) {
+        <p>For your security, sign in again with {{ ps.map(providerName).join(' or ') }} first. You’ll come straight back here.</p>
+        <div class="row">
+          @for (p of ps; track p) {
+            <button type="button" class="pill dk" [disabled]="mailBusy()" (click)="signInAgain(p)"><app-icon [name]="p" />Sign in with {{ providerName(p) }}</button>
+          }
+          <button type="button" class="pill lt2" (click)="closeEmail()">Cancel</button>
+        </div>
+      } @else {
+        <p>For your security, log out and sign in again first.</p>
+      }
+    </div>
+  } @else {
+    <form class="stack" style="gap: 16px" novalidate (submit)="changeEmail($event)">
+      <div>
+        <label for="new-email" class="lab">New email</label>
+        <input id="new-email" class="inp" type="email" autocomplete="email" [value]="newEmail()" (input)="newEmail.set($any($event.target).value)"
+          [attr.aria-invalid]="mailErr().fields['newEmail'] ? true : null" [attr.aria-describedby]="mailErr().fields['newEmail'] ? 'new-email-err' : null">
+        @if (mailErr().fields['newEmail']; as m) { <p id="new-email-err" class="err" role="alert">{{ m }}</p> }
+      </div>
+      @if (user()?.hasPassword) {
+        <div>
+          <label for="email-pw" class="lab">Current password</label>
+          <input id="email-pw" class="inp" type="password" autocomplete="current-password" [value]="pw()" (input)="pw.set($any($event.target).value)"
+            [attr.aria-invalid]="mailErr().form ? true : null">
+        </div>
+      }
+      @if (mailErr().form; as m) { <p class="err" role="alert">{{ m }}</p> }
+      <div class="row">
+        <button type="submit" class="pill dk" [disabled]="!newEmail().trim() || (user()?.hasPassword && !pw()) || mailBusy()">{{ mailBusy() ? 'Sending…' : 'Send link' }}</button>
+        <button type="button" class="pill lt2" (click)="closeEmail()">Cancel</button>
+      </div>
+    </form>
+  }
 </dialog>
